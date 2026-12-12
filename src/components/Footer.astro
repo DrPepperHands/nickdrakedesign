@@ -1,0 +1,253 @@
+---
+import SectionFlag from './SectionFlag.astro';
+import Ticker from './Ticker.astro';
+
+interface Props {
+  settings: any;
+  hideContactBand?: boolean;
+}
+
+const { settings, hideContactBand = false } = Astro.props;
+
+const email = settings?.contactEmail || 'hello@youlookcool.org';
+const phone = settings?.contactPhone || '(316) 670-3842';
+const phoneHref = `tel:${phone.replace(/[^0-9]/g, '')}`;
+const domain = settings?.domain || 'youlookcool.org';
+const location = settings?.location || 'Wichita, Kansas';
+const brandName = settings?.brandName || 'Nick Drake Design';
+const behanceUrl = settings?.behanceUrl || 'https://www.behance.net/ndd';
+const tickerItems = settings?.footerTickerItems?.length
+  ? settings.footerTickerItems
+  : [
+      'youlookcool.org',
+      'Nick Drake Design',
+      'Wichita Web Design',
+      email,
+      phone,
+      'SEO + AEO Audits',
+      'Websites from $750',
+    ];
+---
+
+{
+  !hideContactBand && (
+    <div class="broadsheet broadsheet--footer">
+      <section class="footer-contact-section" aria-labelledby="footer-contact-heading">
+        <SectionFlag label="Contact & Inquiries" />
+
+        <div class="contact-wrap">
+          <div class="contact-inner">
+            <div class="contact-col">
+              <h2 id="footer-contact-heading" class="contact-headline">
+                {settings?.footerHeadline || "Let's make something really cool."}
+              </h2>
+              <p class="body-text" style="margin-top: 12px;">
+                {settings?.footerBody ||
+                  "Ready to stop letting your competition look better online than you do? Get in touch. I'll give you a straight answer on what it'll take and what it'll cost — no runaround, no bait-and-switch."}
+              </p>
+            </div>
+
+            <div class="col-rule" aria-hidden="true" />
+
+            <div class="contact-col">
+              <div class="contact-detail">
+                <span class="cd-label">Studio</span>
+                <span class="cd-value">{brandName}</span>
+              </div>
+              <div class="contact-detail">
+                <span class="cd-label">Location</span>
+                <span class="cd-value">{location}</span>
+              </div>
+              <div class="contact-detail">
+                <span class="cd-label">Email</span>
+                <span class="cd-value">
+                  <a href={`mailto:${email}`}>{email}</a>
+                </span>
+              </div>
+              <div class="contact-detail">
+                <span class="cd-label">Phone</span>
+                <span class="cd-value">
+                  <a href={phoneHref}>{phone}</a>
+                </span>
+              </div>
+              <div class="contact-detail">
+                <span class="cd-label">Archive</span>
+                <span class="cd-value">
+                  <a href={behanceUrl} target="_blank" rel="noopener noreferrer">
+                    behance.net/ndd ↗
+                  </a>
+                </span>
+              </div>
+              <div class="contact-detail contact-detail--last">
+                <span class="cd-label">Links</span>
+                <span class="cd-value">
+                  <a href="/links">youlookcool.org/links</a>
+                </span>
+              </div>
+            </div>
+
+            <div class="col-rule" aria-hidden="true" />
+
+            <div class="cta-box">
+              <svg width="56" height="56" viewBox="0 0 60 60" fill="none" aria-hidden="true">
+                <circle cx="30" cy="30" r="26" stroke="#e8e832" stroke-width="1.5" />
+                <circle cx="30" cy="30" r="18" stroke="#e8e832" stroke-width="1.5" />
+                <circle cx="30" cy="30" r="10" stroke="#e8e832" stroke-width="1.5" />
+                <circle cx="30" cy="30" r="4" fill="#e8e832" />
+              </svg>
+              <h3>{settings?.footerCtaTitle || 'Start a project'}</h3>
+              <p>
+                {settings?.footerCtaDescription ||
+                  'Free consultation. Straight talk about what you need, what it costs, and how long it takes.'}
+              </p>
+              <a href={settings?.footerCtaButton?.href || '/contact'} class="cta-btn">
+                {settings?.footerCtaButton?.label || 'Get in Touch'} →
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  )
+}
+
+<footer class="site-footer">
+  <Ticker items={tickerItems} variant="footer" />
+  <div class="footer-colophon">
+    <span>© {new Date().getFullYear()} {brandName} · All Rights Reserved</span>
+    <span class="footer-colophon-links">
+      <a href="/links">Links</a> · <a href="/resume">Resume</a> · <span>{domain} · {location}</span>
+    </span>
+  </div>
+</footer>
+
+<style>
+  .contact-wrap {
+    margin-top: 24px;
+    border: var(--rule-heavy);
+    background: var(--cream);
+  }
+
+  .contact-inner {
+    display: grid;
+    grid-template-columns: 1fr 2px 1fr 2px 280px;
+  }
+
+  .col-rule {
+    background: var(--ink);
+  }
+
+  .contact-col {
+    padding: 28px 24px;
+  }
+
+  .contact-headline {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+    font-weight: 900;
+    line-height: 1.05;
+  }
+
+  .contact-detail {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: var(--rule-thin);
+  }
+
+  .contact-detail--last {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .cd-label {
+    font-family: var(--font-label);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    min-width: 68px;
+  }
+
+  .cd-value {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .cd-value a {
+    text-decoration: none;
+    border-bottom: 2px solid var(--yellow);
+  }
+
+  .cd-value a:hover {
+    border-color: var(--ink);
+  }
+
+  .cta-box {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .cta-box h3 {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 900;
+    line-height: 1.15;
+  }
+
+  .cta-box p {
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--cream-dark);
+  }
+
+  .site-footer {
+    margin-top: 24px;
+  }
+
+  .footer-colophon {
+    background: var(--cream-dark);
+    border-top: var(--rule-thin);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
+  }
+
+  .footer-colophon a {
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .footer-colophon a:hover {
+    background: var(--yellow);
+  }
+
+  @media (max-width: 920px) {
+    .contact-inner {
+      grid-template-columns: 1fr;
+    }
+
+    .col-rule {
+      height: 2px;
+      width: 100%;
+    }
+  }
+</style>

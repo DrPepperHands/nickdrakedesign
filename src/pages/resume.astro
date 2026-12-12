@@ -1,0 +1,301 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionFlag from '../components/SectionFlag.astro';
+import { getResumePage, getSiteSettings } from '../lib/queries';
+
+const [settings, resume] = await Promise.all([getSiteSettings(), getResumePage()]);
+
+const email = settings?.contactEmail || 'hello@youlookcool.org';
+const phone = settings?.contactPhone || '(316) 670-3842';
+const phoneHref = `tel:${phone.replace(/[^0-9]/g, '')}`;
+---
+
+<BaseLayout
+  title="Resume"
+  description={resume?.summary}
+  settings={settings}
+  compactHeader={true}
+>
+  <div class="resume-sheet">
+    <header class="resume-header">
+      <span class="label-caps resume-eyebrow">Curriculum Vitae</span>
+      <h1>{resume?.fullName || 'Nick Drake'}</h1>
+      <p class="resume-role">
+        {resume?.roleTitle || 'Multi-Disciplinary Creative Director & Senior Web Designer'}
+      </p>
+      {resume?.summary && <p class="resume-summary">{resume.summary}</p>}
+
+      <div class="resume-meta">
+        <a href={`mailto:${email}`}>{email}</a>
+        <a href={phoneHref}>{phone}</a>
+        <a href={settings?.behanceUrl || 'https://www.behance.net/ndd'} target="_blank" rel="noopener noreferrer">
+          behance.net/ndd ↗
+        </a>
+        <span>{settings?.location || 'Wichita, Kansas'}</span>
+      </div>
+
+      <div class="resume-actions no-print">
+        {
+          resume?.pdfUrl && (
+            <a href={resume.pdfUrl} target="_blank" rel="noopener noreferrer" class="cta-btn">
+              ↓ Download PDF Resume
+            </a>
+          )
+        }
+        <button type="button" class="pill-btn pill-btn--cream" onclick="window.print()">
+          Print Page
+        </button>
+      </div>
+    </header>
+
+    <!-- Experience -->
+    {
+      resume?.experience?.length > 0 && (
+        <section aria-labelledby="exp-heading">
+          <SectionFlag label="Experience" id="exp-heading" />
+          <div class="exp-list">
+            {resume.experience.map((item: any) => (
+              <article class="exp-item">
+                <div class="exp-head">
+                  <div>
+                    <h2>{item.role}</h2>
+                    <p class="exp-company">
+                      {item.company}
+                      {item.location ? ` · ${item.location}` : ''}
+                    </p>
+                  </div>
+                  {item.period && <span class="tag-pill tag-pill--yellow">{item.period}</span>}
+                </div>
+                {item.highlights?.length > 0 && (
+                  <ul>
+                    {item.highlights.map((h: string) => (
+                      <li>{h}</li>
+                    ))}
+                  </ul>
+                )}
+              </article>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <!-- Tools & Stack -->
+    {
+      resume?.toolCategories?.length > 0 && (
+        <section aria-labelledby="tools-heading">
+          <SectionFlag label="Tools & Capabilities" id="tools-heading" />
+          <div class="tools-grid">
+            {resume.toolCategories.map((cat: any) => (
+              <div class="tools-card">
+                <h3>{cat.category}</h3>
+                <ul>
+                  {(cat.tools || []).map((tool: string) => (
+                    <li>{tool}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <!-- Education / Background -->
+    {
+      resume?.education?.length > 0 && (
+        <section aria-labelledby="edu-heading">
+          <SectionFlag label="Background & Practice" id="edu-heading" />
+          <div class="edu-list">
+            {resume.education.map((edu: any) => (
+              <div class="edu-item">
+                <div>
+                  <h3>{edu.degree}</h3>
+                  {edu.institution && <p>{edu.institution}</p>}
+                </div>
+                {edu.year && <span class="label-caps">{edu.year}</span>}
+              </div>
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .resume-sheet {
+    margin-top: 28px;
+    border: var(--rule);
+    padding: 28px;
+    background: var(--cream);
+  }
+
+  .resume-header {
+    text-align: center;
+    padding-bottom: 24px;
+    border-bottom: var(--rule-thick);
+  }
+
+  .resume-eyebrow {
+    background: var(--yellow);
+    padding: 3px 10px;
+    border: var(--rule-thin);
+  }
+
+  .resume-header h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 6vw, 4.25rem);
+    font-weight: 900;
+    line-height: 1;
+    margin-top: 12px;
+    text-transform: uppercase;
+  }
+
+  .resume-role {
+    font-family: var(--font-label);
+    font-size: 1.0625rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-top: 8px;
+    color: var(--ink-mid);
+  }
+
+  .resume-summary {
+    max-width: 720px;
+    margin: 12px auto 0;
+    font-size: 0.9375rem;
+    color: var(--ink-mid);
+  }
+
+  .resume-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px 20px;
+    margin-top: 16px;
+    font-size: 0.9375rem;
+  }
+
+  .resume-meta a {
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 2px solid var(--yellow);
+  }
+
+  .resume-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .exp-list {
+    border: var(--rule);
+    border-top: none;
+  }
+
+  .exp-item {
+    padding: 20px;
+    border-bottom: var(--rule-thin);
+  }
+
+  .exp-item:last-child {
+    border-bottom: none;
+  }
+
+  .exp-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .exp-head h2 {
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 900;
+  }
+
+  .exp-company {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  .exp-item ul {
+    padding-left: 18px;
+    font-size: 0.9375rem;
+    line-height: 1.65;
+  }
+
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    border-left: var(--rule);
+  }
+
+  .tools-card {
+    border-right: var(--rule);
+    border-bottom: var(--rule);
+    padding: 18px;
+    background: var(--cream-dark);
+  }
+
+  .tools-card h3 {
+    font-family: var(--font-label);
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    border-bottom: var(--rule-thin);
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+  }
+
+  .tools-card ul {
+    padding-left: 16px;
+    font-size: 0.875rem;
+    line-height: 1.7;
+  }
+
+  .edu-list {
+    border: var(--rule);
+    border-top: none;
+  }
+
+  .edu-item {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+  }
+
+  .edu-item h3 {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 900;
+  }
+
+  @media print {
+    :global(.ticker-wrap),
+    :global(.masthead),
+    :global(.nav-bar),
+    :global(.footer-contact-section),
+    :global(.site-footer),
+    .no-print {
+      display: none !important;
+    }
+
+    .resume-sheet {
+      border: none;
+      padding: 0;
+      margin: 0;
+    }
+  }
+</style>

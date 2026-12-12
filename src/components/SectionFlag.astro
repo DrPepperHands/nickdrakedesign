@@ -1,0 +1,81 @@
+---
+interface Props {
+  label: string;
+  actionLabel?: string;
+  actionHref?: string;
+  id?: string;
+}
+
+const { label, actionLabel, actionHref, id } = Astro.props;
+---
+
+<div class="section-flag" id={id}>
+  <span class="flag-label">{label}</span>
+  <div class="flag-spacer"></div>
+  {
+    actionLabel && actionHref ? (
+      <a href={actionHref} class="flag-action">
+        {actionLabel} →
+      </a>
+    ) : (
+      <span class="flag-ornament" aria-hidden="true">
+        ✦
+      </span>
+    )
+  }
+</div>
+
+<style>
+  .section-flag {
+    display: flex;
+    align-items: stretch;
+    margin: 40px 0 0;
+    border-top: var(--rule-thick);
+    border-bottom: var(--rule);
+    background: var(--cream);
+  }
+
+  .flag-label {
+    background: var(--ink);
+    color: var(--cream);
+    font-family: var(--font-label);
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .flag-spacer {
+    flex: 1;
+  }
+
+  .flag-ornament {
+    font-size: 1rem;
+    padding: 0 14px;
+    display: inline-flex;
+    align-items: center;
+    color: var(--ink);
+  }
+
+  .flag-action {
+    font-family: var(--font-label);
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 6px 14px;
+    display: inline-flex;
+    align-items: center;
+    border-left: var(--rule-thin);
+    background: var(--cream-dark);
+    transition: background-color 0.15s ease;
+  }
+
+  .flag-action:hover {
+    background: var(--yellow);
+  }
+</style>

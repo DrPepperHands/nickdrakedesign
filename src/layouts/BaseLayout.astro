@@ -1,0 +1,127 @@
+---
+import '../styles/global.css';
+import Ticker from '../components/Ticker.astro';
+import Masthead from '../components/Masthead.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  settings?: any;
+  compactHeader?: boolean;
+  hideContactBand?: boolean;
+  minimal?: boolean;
+}
+
+const {
+  title,
+  description,
+  settings,
+  compactHeader = false,
+  hideContactBand = false,
+  minimal = false,
+} = Astro.props;
+
+const brandName = settings?.brandName || 'Nick Drake Design';
+const pageTitle = title
+  ? `${title} | ${brandName}`
+  : settings?.defaultSeo?.metaTitle || 'Nick Drake Design — Wichita Web Design & SEO Audits';
+const pageDescription =
+  description ||
+  settings?.defaultSeo?.metaDescription ||
+  'Wichita-based web design, SEO + AEO audits, and brand strategy. Transparent pricing, direct access, no agency BS.';
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site || 'https://youlookcool.org').toString();
+
+const topTicker = settings?.topTickerItems?.length
+  ? settings.topTickerItems
+  : [
+      'Wichita Web Design',
+      'SEO + AEO Audits',
+      'Branding & Identity',
+      'Audits from $695',
+      'Websites from $750',
+      'youlookcool.org',
+    ];
+
+const localBusinessSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  name: brandName,
+  url: 'https://youlookcool.org',
+  email: settings?.contactEmail || 'hello@youlookcool.org',
+  telephone: settings?.contactPhone || '(316) 670-3842',
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Wichita',
+    addressRegion: 'KS',
+    addressCountry: 'US',
+  },
+  sameAs: [settings?.behanceUrl || 'https://www.behance.net/ndd'],
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:url" content={canonicalUrl} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;700&family=Playfair+Display:ital,wght@0,700;0,900;1,400;1,700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script type="application/ld+json" set:html={JSON.stringify(localBusinessSchema)} />
+  </head>
+  <body>
+    {
+      !minimal && (
+        <>
+          <Ticker items={topTicker} variant="top" />
+          <div class="broadsheet broadsheet--shell">
+            <Masthead
+              brandName={brandName}
+              editionLabel={settings?.editionLabel}
+              tagline={settings?.tagline}
+              ctaLabel={settings?.headerCta?.label}
+              ctaHref={settings?.headerCta?.href}
+              compact={compactHeader}
+            />
+            <Nav currentPath={Astro.url.pathname} />
+            <main>
+              <slot />
+            </main>
+          </div>
+          <Footer settings={settings} hideContactBand={hideContactBand} />
+        </>
+      )
+    }
+
+    {
+      minimal && (
+        <main>
+          <slot />
+        </main>
+      )
+    }
+  </body>
+</html>
+
+<style>
+  .broadsheet--shell {
+    padding-bottom: 0;
+  }
+</style>

@@ -1,0 +1,222 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NddMonogram from '../components/NddMonogram.astro';
+import { getLinksPage, getSiteSettings } from '../lib/queries';
+
+const [settings, linksData] = await Promise.all([getSiteSettings(), getLinksPage()]);
+
+const allLinks = linksData?.links || [];
+const groups = ['Featured', 'Work & Services', 'Socials & Accounts'];
+---
+
+<BaseLayout
+  title="Links"
+  description={linksData?.bio || 'Quick links for Nick Drake Design — Wichita Web Design, SEO + AEO Audits, Portfolio, and Socials.'}
+  settings={settings}
+  minimal={true}
+>
+  <div class="links-shell">
+    <div class="links-card">
+      <header class="links-header">
+        <a href="/" class="links-logo" aria-label="Go to Nick Drake Design homepage">
+          <NddMonogram size={68} />
+        </a>
+        <h1>{linksData?.displayName || 'Nick Drake Design'}</h1>
+        <p class="links-location">Wichita, Kansas · youlookcool.org</p>
+        {linksData?.bio && <p class="links-bio">{linksData.bio}</p>}
+      </header>
+
+      <div class="links-groups">
+        {
+          groups.map((groupName) => {
+            const items = allLinks.filter((l: any) => (l.group || 'Work & Services') === groupName);
+            if (!items.length) return null;
+
+            return (
+              <section class="link-group" aria-label={groupName}>
+                <h2 class="group-title">{groupName}</h2>
+                <div class="link-stack">
+                  {items.map((item: any) => {
+                    const isExternal = item.url?.startsWith('http');
+                    return (
+                      <a
+                        href={item.url}
+                        target={isExternal ? '_blank' : undefined}
+                        rel={isExternal ? 'noopener noreferrer' : undefined}
+                        class:list={[
+                          'link-pill',
+                          item.highlight === 'yellow' && 'link-pill--yellow',
+                          item.highlight === 'blue' && 'link-pill--blue',
+                        ]}
+                      >
+                        <div class="link-pill-text">
+                          <strong>{item.label}</strong>
+                          {item.sublabel && <span>{item.sublabel}</span>}
+                        </div>
+                        <span class="link-arrow" aria-hidden="true">
+                          {isExternal ? '↗' : '→'}
+                        </span>
+                      </a>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })
+        }
+      </div>
+
+      <footer class="links-footer">
+        <a href="/">← Full Website (youlookcool.org)</a>
+      </footer>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .links-shell {
+    min-height: 100vh;
+    padding: 32px 16px 48px;
+    background:
+      radial-gradient(circle at top right, rgba(232, 232, 50, 0.32), transparent 45%),
+      var(--cream);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .links-card {
+    width: 100%;
+    max-width: 560px;
+    border: var(--rule-thick);
+    background: var(--cream);
+    padding: 28px 22px;
+    box-shadow: 8px 8px 0 var(--ink);
+  }
+
+  .links-header {
+    text-align: center;
+    padding-bottom: 20px;
+    border-bottom: var(--rule);
+  }
+
+  .links-logo {
+    display: inline-flex;
+    padding: 8px;
+    background: var(--yellow);
+    border: var(--rule);
+    color: var(--ink);
+    margin-bottom: 12px;
+  }
+
+  .links-header h1 {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 900;
+    line-height: 1.05;
+  }
+
+  .links-location {
+    font-family: var(--font-label);
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-top: 6px;
+  }
+
+  .links-bio {
+    margin-top: 10px;
+    font-size: 0.9375rem;
+    color: var(--ink-mid);
+  }
+
+  .links-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-top: 22px;
+  }
+
+  .group-title {
+    font-family: var(--font-label);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 8px;
+  }
+
+  .link-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .link-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px 18px;
+    border: var(--rule);
+    border-radius: 999px;
+    background: #fffdf8;
+    text-decoration: none;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+  }
+
+  .link-pill:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  .link-pill--yellow {
+    background: var(--yellow);
+  }
+
+  .link-pill--blue {
+    background: var(--blue);
+    color: var(--cream);
+  }
+
+  .link-pill-text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .link-pill-text strong {
+    font-size: 0.9375rem;
+    line-height: 1.25;
+  }
+
+  .link-pill-text span {
+    font-size: 0.8125rem;
+    opacity: 0.82;
+  }
+
+  .link-arrow {
+    font-family: var(--font-label);
+    font-weight: 700;
+    font-size: 1.125rem;
+    flex-shrink: 0;
+  }
+
+  .links-footer {
+    margin-top: 26px;
+    padding-top: 16px;
+    border-top: var(--rule-thin);
+    text-align: center;
+  }
+
+  .links-footer a {
+    font-family: var(--font-label);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-bottom: 2px solid var(--yellow);
+  }
+</style>

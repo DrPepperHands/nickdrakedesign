@@ -1,0 +1,84 @@
+---
+interface Props {
+  items: string[];
+  variant?: 'top' | 'footer';
+}
+
+const { items = [], variant = 'top' } = Astro.props;
+const repeated = [...items, ...items, ...items];
+---
+
+<div class:list={['ticker-wrap', variant === 'footer' && 'ticker-wrap--footer']} aria-hidden="true">
+  <div class="ticker-track">
+    {
+      repeated.map((item, idx) => (
+        <span class:list={[variant === 'footer' && idx % 2 === 0 && 'is-yellow']}>{item}</span>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .ticker-wrap {
+    background: var(--yellow);
+    border-bottom: var(--rule-thick);
+    overflow: hidden;
+    white-space: nowrap;
+    padding: 7px 0;
+  }
+
+  .ticker-wrap--footer {
+    background: var(--ink);
+    border-top: var(--rule-thick);
+    border-bottom: none;
+    padding: 10px 0;
+  }
+
+  .ticker-track {
+    display: inline-block;
+    animation: ticker 28s linear infinite;
+  }
+
+  .ticker-wrap--footer .ticker-track {
+    animation-duration: 34s;
+  }
+
+  .ticker-track span {
+    font-family: var(--font-label);
+    font-weight: 700;
+    font-size: 0.875rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink);
+    padding: 0 24px;
+  }
+
+  .ticker-wrap--footer .ticker-track span {
+    color: var(--cream);
+    font-size: 0.9375rem;
+  }
+
+  .ticker-wrap--footer .ticker-track span.is-yellow {
+    color: var(--yellow);
+  }
+
+  .ticker-track span::after {
+    content: '✦';
+    margin-left: 24px;
+  }
+
+  @keyframes ticker {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ticker-track {
+      animation: none;
+    }
+  }
+</style>

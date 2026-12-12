@@ -1,0 +1,318 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionFlag from '../../components/SectionFlag.astro';
+import { getAllProjects, getProjectBySlug, getSiteSettings } from '../../lib/queries';
+import { urlFor } from '../../lib/sanity';
+
+export async function getStaticPaths() {
+  const projects = await getAllProjects();
+  return (projects || [])
+    .filter((p: any) => Boolean(p.slug))
+    .map((p: any) => ({ params: { slug: p.slug } }));
+}
+
+const { slug } = Astro.params;
+const [settings, project] = await Promise.all([getSiteSettings(), getProjectBySlug(slug!)]);
+
+const heroUrl = project?.coverImage?.asset
+  ? urlFor(project.coverImage).width(1400).height(880).fit('crop').auto('format').url()
+  : null;
+---
+
+<BaseLayout
+  title={project ? `${project.client} — Case Study` : 'Case Study'}
+  description={project?.summary}
+  settings={settings}
+  compactHeader={true}
+>
+  {project && (
+  <article class="case-study">
+    <div class="cs-breadcrumb">
+      <a href="/portfolio">← Back to All Case Studies</a>
+    </div>
+
+    <header class="cs-header">
+      <div class="cs-meta-top">
+        <span class="label-caps">{project.industry || 'Web Design'}</span>
+        {project.year && <span class="tag-pill tag-pill--yellow">Launched {project.year}</span>}
+      </div>
+
+      <h1 class="cs-title">{project.title}</h1>
+      <p class="cs-client">Client: <strong>{project.client}</strong></p>
+
+      {
+        project.tags?.length > 0 && (
+          <div class="cs-tags">
+            {project.tags.map((tag: string, i: number) => (
+              <span class:list={['tag-pill', i > 0 && 'tag-pill--yellow']}>{tag}</span>
+            ))}
+          </div>
+        )
+      }
+
+      <div class="cs-actions">
+        {
+          project.liveUrl && (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="pill-btn pill-btn--blue"
+            >
+              Visit Live Website ↗
+            </a>
+          )
+        }
+        <a href="/contact" class="pill-btn pill-btn--yellow">Start a Similar Project →</a>
+      </div>
+    </header>
+
+    {
+      heroUrl && (
+        <figure class="cs-hero-img">
+          <img
+            src={heroUrl}
+            alt={project.coverImage?.alt || `${project.client} website showcase`}
+            width="1400"
+            height="880"
+          />
+        </figure>
+      )
+    }
+
+    <!-- Problem / Solution Spread -->
+    <section class="cs-spread" aria-label="Project challenge and solution">
+      <div class="spread-col">
+        <span class="label-caps spread-label">01 · The Problem</span>
+        <h2>Where they started</h2>
+        <p class="body-text">{project.problem}</p>
+      </div>
+
+      <div class="col-rule" aria-hidden="true"></div>
+
+      <div class="spread-col">
+        <span class="label-caps spread-label spread-label--yellow">02 · The Solution</span>
+        <h2>What we built</h2>
+        <p class="body-text">{project.solution}</p>
+      </div>
+    </section>
+
+    <!-- Process Steps -->
+    {
+      project.processSteps?.length > 0 && (
+        <section aria-labelledby="process-heading">
+          <SectionFlag label="How It Came Together" id="process-heading" />
+
+          <div class="steps-grid">
+            {project.processSteps.map((step: any, index: number) => (
+              <div class="step-card">
+                <span class="step-num">Step 0{index + 1}</span>
+                <h3>{step.stepTitle}</h3>
+                <p class="body-text">{step.summary}</p>
+                {step.images?.length > 0 && (
+                  <div class="step-gallery">
+                    {step.images.map((imgItem: any) => (
+                      <figure class="step-figure">
+                        <img
+                          src={urlFor(imgItem.image).width(800).auto('format').url()}
+                          alt={imgItem.alt || step.stepTitle}
+                          loading="lazy"
+                        />
+                        {imgItem.caption && <figcaption>{imgItem.caption}</figcaption>}
+                      </figure>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <!-- Extra Gallery if present -->
+    {
+      project.gallery?.length > 0 && (
+        <section aria-labelledby="gallery-heading">
+          <SectionFlag label="Project Gallery" id="gallery-heading" />
+          <div class="gallery-grid">
+            {project.gallery.map((item: any) => (
+              <figure class="gallery-figure">
+                <img
+                  src={urlFor(item.image).width(900).auto('format').url()}
+                  alt={item.alt || project.title}
+                  loading="lazy"
+                />
+                {item.caption && <figcaption>{item.caption}</figcaption>}
+              </figure>
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </article>
+  )}
+</BaseLayout>
+
+<style>
+  .cs-breadcrumb {
+    padding: 16px 0;
+    border-bottom: var(--rule-thin);
+  }
+
+  .cs-breadcrumb a {
+    font-family: var(--font-label);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-bottom: 2px solid var(--yellow);
+  }
+
+  .cs-header {
+    padding: 26px 0;
+    border-bottom: var(--rule-thick);
+  }
+
+  .cs-meta-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .cs-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4.8vw, 3.5rem);
+    font-weight: 900;
+    line-height: 1.04;
+  }
+
+  .cs-client {
+    margin-top: 8px;
+    font-size: 1.0625rem;
+    color: var(--ink-muted);
+  }
+
+  .cs-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
+  }
+
+  .cs-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .cs-hero-img {
+    margin-top: 24px;
+    border: var(--rule);
+    background: var(--cream-dark);
+    overflow: hidden;
+  }
+
+  .cs-spread {
+    display: grid;
+    grid-template-columns: 1fr 2px 1fr;
+    margin-top: 28px;
+    border: var(--rule);
+    background: var(--cream);
+  }
+
+  .col-rule {
+    background: var(--ink);
+  }
+
+  .spread-col {
+    padding: 24px;
+  }
+
+  .spread-label {
+    display: inline-block;
+    background: var(--ink);
+    color: var(--cream);
+    padding: 3px 10px;
+    margin-bottom: 10px;
+  }
+
+  .spread-label--yellow {
+    background: var(--yellow);
+    color: var(--ink);
+  }
+
+  .spread-col h2 {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 900;
+    margin-bottom: 10px;
+  }
+
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    border-left: var(--rule);
+  }
+
+  .step-card {
+    border-right: var(--rule);
+    border-bottom: var(--rule);
+    padding: 22px 20px;
+    background: var(--cream);
+  }
+
+  .step-num {
+    font-family: var(--font-label);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    background: var(--yellow);
+    padding: 2px 8px;
+    border: var(--rule-thin);
+  }
+
+  .step-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 900;
+    margin: 12px 0 8px;
+  }
+
+  .step-gallery,
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+  }
+
+  .step-figure,
+  .gallery-figure {
+    border: var(--rule-thin);
+    background: var(--cream-dark);
+  }
+
+  .step-figure figcaption,
+  .gallery-figure figcaption {
+    padding: 8px 10px;
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
+    border-top: var(--rule-thin);
+  }
+
+  @media (max-width: 820px) {
+    .cs-spread {
+      grid-template-columns: 1fr;
+    }
+
+    .col-rule {
+      height: 2px;
+      width: 100%;
+    }
+  }
+</style>

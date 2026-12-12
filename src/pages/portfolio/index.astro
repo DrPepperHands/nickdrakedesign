@@ -1,0 +1,175 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getAllProjects, getSiteSettings } from '../../lib/queries';
+
+const [settings, projects] = await Promise.all([getSiteSettings(), getAllProjects()]);
+
+const categories = [
+  { label: 'All Work', value: 'all' },
+  { label: 'Web Design', value: 'web-design' },
+  { label: 'Branding & Logos', value: 'branding' },
+  { label: 'SEO & Marketing', value: 'marketing' },
+];
+---
+
+<BaseLayout
+  title="Portfolio"
+  description="In-depth Wichita case studies for Studium Architecture, B. Young Salon, and Unique Maintenance Auto Body Shop."
+  settings={settings}
+  compactHeader={true}
+>
+  <section class="page-hero">
+    <span class="label-caps page-eyebrow">Selected Case Studies</span>
+    <h1 class="page-title">Work built to look good and win business.</h1>
+    <p class="page-lead">
+      Three recent Wichita projects documented from initial discovery and strategy through design,
+      photography, and launch—plus our legacy Behance archive.
+    </p>
+
+    <div class="filter-bar" role="group" aria-label="Filter projects by category">
+      {
+        categories.map((cat, idx) => (
+          <button
+            type="button"
+            class:list={['filter-btn', idx === 0 && 'is-active']}
+            data-filter={cat.value}
+          >
+            {cat.label}
+          </button>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="portfolio-grid" aria-label="Case studies" data-project-grid>
+    {
+      (projects || []).map((project: any, idx: number) => (
+        <div class="grid-slot" data-category={project.category || 'web-design'}>
+          <ProjectCard project={project} featured={idx === 0} />
+        </div>
+      ))
+    }
+  </section>
+
+  <div class="archive-bar">
+    <p>
+      Want to browse older work including Block Real Estate, Camden on the Lake Resort, G7
+      Ranches, and Community Care Network of Kansas?
+    </p>
+    <a
+      href={settings?.behanceUrl || 'https://www.behance.net/ndd'}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="cta-btn"
+    >
+      View Full Archive on Behance ↗
+    </a>
+  </div>
+</BaseLayout>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const cards = document.querySelectorAll<HTMLElement>('[data-category]');
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const value = btn.dataset.filter || 'all';
+      buttons.forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+
+      cards.forEach((card) => {
+        const match = value === 'all' || card.dataset.category === value;
+        card.style.display = match ? '' : 'none';
+      });
+    });
+  });
+</script>
+
+<style>
+  .page-hero {
+    padding: 32px 0 24px;
+    border-bottom: var(--rule-thick);
+  }
+
+  .page-eyebrow {
+    display: inline-block;
+    background: var(--yellow);
+    padding: 3px 10px;
+    border: var(--rule-thin);
+    margin-bottom: 12px;
+  }
+
+  .page-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.125rem, 5vw, 3.5rem);
+    font-weight: 900;
+    line-height: 1.04;
+  }
+
+  .page-lead {
+    margin-top: 12px;
+    max-width: 720px;
+    font-size: 1.0625rem;
+    color: var(--ink-mid);
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .filter-btn {
+    background: var(--cream);
+    color: var(--ink);
+    border: var(--rule);
+    border-radius: 999px;
+    padding: 7px 18px;
+    font-family: var(--font-label);
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+
+  .filter-btn:hover,
+  .filter-btn.is-active {
+    background: var(--yellow);
+  }
+
+  .portfolio-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    border-left: var(--rule);
+  }
+
+  .grid-slot {
+    display: contents;
+  }
+
+  .archive-bar {
+    text-align: center;
+    padding: 24px 20px;
+    border: var(--rule);
+    border-top: none;
+    background: var(--cream-dark);
+  }
+
+  .archive-bar p {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 0.9375rem;
+    color: var(--ink-mid);
+    margin-bottom: 12px;
+  }
+
+  @media (max-width: 780px) {
+    .portfolio-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

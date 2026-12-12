@@ -1,0 +1,156 @@
+---
+import NddMonogram from './NddMonogram.astro';
+
+interface Props {
+  brandName?: string;
+  editionLabel?: string;
+  tagline?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+  compact?: boolean;
+}
+
+const {
+  brandName = 'Nick Drake Design',
+  editionLabel = 'Established 2015 · Nick Drake Design · Wichita, Kansas',
+  tagline = 'Kick-a** creative. Smart-a** strategy. No agency BS.',
+  ctaLabel = 'Free Consultation',
+  ctaHref = '/contact',
+  compact = false,
+} = Astro.props;
+---
+
+<header class:list={['masthead', compact && 'masthead--compact']}>
+  <div class="masthead-top">
+    <span class="edition">{editionLabel}</span>
+    <a href={ctaHref} class="pill-btn pill-btn--blue masthead-cta">{ctaLabel}</a>
+  </div>
+
+  <div class="masthead-hero">
+    <a href="/" class="masthead-brand-link" aria-label={`${brandName} Home`}>
+      <span class="masthead-monogram">
+        <NddMonogram size={compact ? 52 : 76} />
+      </span>
+      <span class="masthead-wordmark">{brandName}</span>
+    </a>
+
+    {
+      !compact && (
+        <div class="masthead-sub">
+          <div class="rule-line" />
+          <p>{tagline}</p>
+          <div class="rule-line" />
+        </div>
+      )
+    }
+  </div>
+</header>
+
+<style>
+  .masthead {
+    padding: 18px 0 0;
+  }
+
+  .masthead-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: var(--rule-thin);
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+  }
+
+  .edition {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 0.9375rem;
+    color: var(--ink-mid);
+  }
+
+  .masthead-cta {
+    padding: 6px 18px;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .masthead-hero {
+    text-align: center;
+    padding: 14px 0 8px;
+  }
+
+  .masthead--compact .masthead-hero {
+    padding: 8px 0 12px;
+  }
+
+  .masthead-brand-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .masthead-monogram {
+    display: inline-flex;
+    padding: 4px;
+    background: var(--yellow);
+    border: var(--rule);
+    flex-shrink: 0;
+  }
+
+  .masthead-wordmark {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(2.25rem, 6.8vw, 5.25rem);
+    line-height: 0.94;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    text-shadow: 4px 4px 0 var(--yellow);
+  }
+
+  .masthead--compact .masthead-wordmark {
+    font-size: clamp(1.625rem, 4vw, 2.75rem);
+    text-shadow: 3px 3px 0 var(--yellow);
+  }
+
+  .masthead-sub {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 12px 0 14px;
+    border-top: var(--rule-thin);
+    margin-top: 14px;
+  }
+
+  .masthead-sub .rule-line {
+    flex: 1;
+    height: 1px;
+    background: var(--ink);
+  }
+
+  .masthead-sub p {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.125rem;
+    color: var(--ink-mid);
+  }
+
+  @media (max-width: 640px) {
+    .masthead-top {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .masthead-brand-link {
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .masthead-sub .rule-line {
+      display: none;
+    }
+  }
+</style>

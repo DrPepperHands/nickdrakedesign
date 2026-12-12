@@ -1,16 +1,730 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionFlag from '../components/SectionFlag.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { getAllServices, getHomePage, getSiteSettings } from '../lib/queries';
+
+const [settings, home, services] = await Promise.all([
+  getSiteSettings(),
+  getHomePage(),
+  getAllServices(),
+]);
+
+const auditOffers = (services || []).filter(
+  (s: any) => s.category === 'web-audit' && s.featuredOnHome,
+);
+const webDesignOffers = (services || []).filter(
+  (s: any) => s.category === 'web-design' && s.featuredOnHome,
+);
+const secondaryServices = (services || []).filter((s: any) => s.category === 'secondary');
+
+const featuredProjects = home?.featuredProjects || [];
+
+// Split headline like "Wichita's *scrappiest* design shop." into emphasized parts safely
+const rawHeadline = home?.aboutHeadline || "Wichita's *scrappiest* design shop.";
+const headlineParts = rawHeadline.split(/(\*[^*]+\*)/g);
+
+const email = settings?.contactEmail || 'hello@youlookcool.org';
+const phone = settings?.contactPhone || '(316) 670-3842';
+const phoneHref = `tel:${phone.replace(/[^0-9]/g, '')}`;
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout settings={settings} description={home?.seo?.metaDescription}>
+  <!-- ABOUT / HERO BROADSHEET -->
+  <section id="about" aria-labelledby="about-heading">
+    <SectionFlag label="About the Designer" actionLabel="Full Bio" actionHref="/about" />
+
+    <div class="about-grid">
+      <div class="about-col">
+        <h1 id="about-heading" class="about-headline">
+          {
+            headlineParts.map((part: string) =>
+              part.startsWith('*') && part.endsWith('*') ? (
+                <em>{part.slice(1, -1)}</em>
+              ) : (
+                part
+              ),
+            )
+          }
+        </h1>
+
+        <div class="ornament-rule" aria-hidden="true">
+          <div class="or-line"></div>
+          <span class="or-glyph">❧</span>
+          <div class="or-line"></div>
+        </div>
+
+        {
+          (home?.aboutLeadParagraphs || []).map((para: string, idx: number) => (
+            <p class:list={['body-text', idx === 0 && 'drop-cap']}>{para}</p>
+          ))
+        }
+
+        <div class="about-cta-row">
+          <a href="/contact" class="pill-btn pill-btn--yellow">Start a Project →</a>
+          <a href="/about" class="pill-btn pill-btn--cream">About Nick</a>
+        </div>
+      </div>
+
+      <div class="col-rule" aria-hidden="true"></div>
+
+      <div class="about-col">
+        {
+          home?.pullQuote && (
+            <blockquote class="pull-quote">
+              <p>{home.pullQuote}</p>
+            </blockquote>
+          )
+        }
+
+        {
+          (home?.aboutRightParagraphs || []).map((para: string) => (
+            <p class="body-text">{para}</p>
+          ))
+        }
+
+        <div class="info-box">
+          <div class="info-label">Currently Operating As</div>
+          <p>
+            <strong>{settings?.brandName || 'Nick Drake Design'}</strong>
+            <br />
+            {settings?.location || 'Wichita, Kansas'} ·{' '}
+            <a href={`mailto:${email}`}>{email}</a>
+            <br />
+            <a href={phoneHref}>{phone}</a>
+          </p>
+        </div>
+      </div>
+
+      <div class="col-rule" aria-hidden="true"></div>
+
+      <div class="ornament-col">
+        <svg class="concentric" viewBox="0 0 180 180" fill="none" aria-hidden="true">
+          <circle cx="90" cy="90" r="88" stroke="#1a1410" stroke-width="1.5" />
+          <circle cx="90" cy="90" r="76" stroke="#1a1410" stroke-width="1.5" />
+          <circle cx="90" cy="90" r="64" stroke="#1a1410" stroke-width="1.5" />
+          <circle cx="90" cy="90" r="52" stroke="#1a1410" stroke-width="1.5" />
+          <circle cx="90" cy="90" r="40" stroke="#1a1410" stroke-width="1.5" />
+          <circle cx="90" cy="90" r="28" stroke="#1a1410" stroke-width="1.5" />
+          <circle cx="90" cy="90" r="16" stroke="#1a1410" stroke-width="1.5" />
+          <circle cx="90" cy="90" r="7" fill="#1a1410" />
+        </svg>
+
+        <div class="stats-stack">
+          {
+            (home?.stats || []).map((stat: any) => (
+              <div class="stat-card">
+                <div class="stat-label">{stat.label}</div>
+                <div class="stat-value">{stat.value}</div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRIMARY SERVICES & PRICING PREVIEW -->
+  <section id="services" aria-labelledby="services-heading">
+    <SectionFlag label="Services & Pricing" actionLabel="Full Pricing" actionHref="/pricing" />
+
+    <div class="services-intro">
+      <div class="services-lede">
+        <h2 id="services-heading" class="services-lede-headline">
+          {home?.servicesHeadline || 'Design & Strategy Services'}
+        </h2>
+        <p class="body-text">{home?.servicesSubhead}</p>
+      </div>
+      <p class="services-tagline">{home?.servicesCallout}</p>
+    </div>
+
+    <div class="pillars-grid">
+      <!-- Pillar 1: Audits -->
+      <div class="pillar-col">
+        <div class="pillar-head pillar-head--yellow">
+          <span class="label-caps">Pillar 01 · Diagnosis & Roadmap</span>
+          <h3>Search & AI Visibility Audits</h3>
+          <p>
+            Practical SEO + AEO audits showing what is blocking discovery on Google, ChatGPT, and
+            Perplexity—with a <strong>$250 credit</strong> toward your rebuild.
+          </p>
+        </div>
+
+        <div class="offer-list">
+          {
+            auditOffers.map((service: any) => (
+              <div class:list={['offer-row', service.isPrimaryOffer && 'offer-row--flagship']}>
+                <div class="offer-top">
+                  <div>
+                    <div class="offer-title-wrap">
+                      <h4>{service.title}</h4>
+                      {service.isPrimaryOffer && (
+                        <span class="tag-pill tag-pill--yellow">Primary Offer</span>
+                      )}
+                    </div>
+                    {service.tagline && <p class="offer-sub">{service.tagline}</p>}
+                  </div>
+                  {service.startingPrice && <span class="price-pill">{service.startingPrice}</span>}
+                </div>
+                {service.bestFor && <p class="offer-best">Best for: {service.bestFor}</p>}
+              </div>
+            ))
+          }
+        </div>
+
+        <div class="pillar-foot">
+          <a href="/pricing#audits" class="pf-foot-link">Compare Audit Tiers & Deliverables →</a>
+        </div>
+      </div>
+
+      <!-- Pillar 2: Web Design -->
+      <div class="pillar-col">
+        <div class="pillar-head pillar-head--blue">
+          <span class="label-caps">Pillar 02 · Optimize · Refactor · Rebuild</span>
+          <h3>Website Design & Development</h3>
+          <p>
+            Scoped to the actual condition of your existing website—delivered in weeks with
+            transparent pricing and 100% client ownership.
+          </p>
+        </div>
+
+        <div class="offer-list">
+          {
+            webDesignOffers.map((service: any) => (
+              <div class:list={['offer-row', service.isPrimaryOffer && 'offer-row--blue']}>
+                <div class="offer-top">
+                  <div>
+                    <div class="offer-title-wrap">
+                      <h4>{service.title}</h4>
+                      {service.isPrimaryOffer && (
+                        <span class="tag-pill tag-pill--blue">Fast-Track</span>
+                      )}
+                    </div>
+                    {service.tagline && <p class="offer-sub">{service.tagline}</p>}
+                  </div>
+                  {service.startingPrice && <span class="price-pill">{service.startingPrice}</span>}
+                </div>
+                {service.bestFor && <p class="offer-best">Best for: {service.bestFor}</p>}
+              </div>
+            ))
+          }
+        </div>
+
+        <div class="pillar-foot">
+          <a href="/pricing#web-design" class="pf-foot-link">See Full Web Design & Care Menu →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Secondary Services Strip -->
+    {
+      secondaryServices.length > 0 && (
+        <div class="secondary-strip">
+          <div class="secondary-strip-head">
+            <span class="label-caps">
+              {home?.secondaryServicesLabel || 'Also Available — Creative & Marketing Capabilities'}
+            </span>
+            <a href="/services" class="secondary-all-link">
+              All Services →
+            </a>
+          </div>
+          <ul class="secondary-list">
+            {secondaryServices.map((item: any) => (
+              <li>{item.title}</li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+  </section>
+
+  <!-- SELECTED WORK / 3 FEATURED CASE STUDIES -->
+  <section id="portfolio" aria-labelledby="portfolio-heading">
+    <SectionFlag label="Selected Work" actionLabel="All Case Studies" actionHref="/portfolio" />
+
+    <div class="portfolio-masthead">
+      <h2 id="portfolio-heading">{home?.portfolioHeadline || 'Selected Work'}</h2>
+      {home?.portfolioSubhead && <p class="sub">{home.portfolioSubhead}</p>}
+    </div>
+
+    <div class="portfolio-grid">
+      {
+        featuredProjects.map((project: any, idx: number) => (
+          <ProjectCard project={project} featured={idx === 0} />
+        ))
+      }
+    </div>
+
+    <div class="archive-bar">
+      <p>{home?.archiveNote}</p>
+      <a
+        href={settings?.behanceUrl || 'https://www.behance.net/ndd'}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="cta-btn"
+      >
+        View Legacy Archive on Behance ↗
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* About Grid */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 2px 1fr 2px 240px;
+    padding: 26px 0;
+    border-bottom: var(--rule);
+  }
+
+  .col-rule {
+    background: var(--ink);
+  }
+
+  .about-col {
+    padding: 0 24px;
+  }
+
+  .about-col:first-child {
+    padding-left: 0;
+  }
+
+  .about-headline {
+    font-family: var(--font-display);
+    font-size: clamp(2.125rem, 4.4vw, 3.35rem);
+    font-weight: 900;
+    line-height: 1.02;
+    margin-bottom: 14px;
+  }
+
+  .about-headline em {
+    font-style: italic;
+    font-weight: 700;
+    background: var(--yellow);
+    padding: 0 6px;
+  }
+
+  .ornament-rule {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0 12px;
+  }
+
+  .or-line {
+    flex: 1;
+    height: 1px;
+    background: var(--ink);
+  }
+
+  .or-glyph {
+    font-size: 1.125rem;
+    line-height: 1;
+  }
+
+  .about-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .pull-quote {
+    border-top: var(--rule-thick);
+    border-bottom: var(--rule-thick);
+    padding: 14px 0;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .pull-quote p {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.25rem;
+    line-height: 1.38;
+  }
+
+  .info-box {
+    border: var(--rule);
+    padding: 14px 16px;
+    margin-top: 18px;
+    background: var(--cream-dark);
+  }
+
+  .info-label {
+    font-family: var(--font-label);
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    border-bottom: var(--rule-thin);
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+  }
+
+  .info-box p {
+    font-size: 0.875rem;
+    line-height: 1.65;
+  }
+
+  .info-box a {
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 2px solid var(--yellow);
+  }
+
+  .ornament-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding-left: 20px;
+  }
+
+  .concentric {
+    width: 170px;
+    height: 170px;
+    flex-shrink: 0;
+  }
+
+  .stats-stack {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .stat-card {
+    border: var(--rule);
+    padding: 12px;
+    text-align: center;
+    background: var(--cream);
+  }
+
+  .stat-label {
+    font-family: var(--font-label);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+  }
+
+  .stat-value {
+    font-family: var(--font-display);
+    font-size: 2.75rem;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  /* Services Section */
+  .services-intro {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    border-bottom: var(--rule);
+    padding: 22px 0;
+  }
+
+  .services-lede {
+    padding-right: 24px;
+    border-right: var(--rule);
+  }
+
+  .services-lede-headline {
+    font-family: var(--font-display);
+    font-size: 2.25rem;
+    font-weight: 900;
+    line-height: 1.05;
+    margin-bottom: 10px;
+  }
+
+  .services-tagline {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1.25rem, 2.2vw, 1.625rem);
+    line-height: 1.48;
+    padding-left: 24px;
+    align-self: center;
+    color: var(--ink-mid);
+  }
+
+  .pillars-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-left: var(--rule);
+    border-top: none;
+  }
+
+  .pillar-col {
+    border-right: var(--rule);
+    border-bottom: var(--rule);
+    display: flex;
+    flex-direction: column;
+    background: var(--cream);
+  }
+
+  .pillar-head {
+    padding: 20px;
+    border-bottom: var(--rule);
+  }
+
+  .pillar-head--yellow {
+    background: linear-gradient(135deg, var(--cream) 45%, var(--yellow-light) 100%);
+  }
+
+  .pillar-head--blue {
+    background: linear-gradient(135deg, var(--cream) 45%, #e6ecff 100%);
+  }
+
+  .pillar-head h3 {
+    font-family: var(--font-display);
+    font-size: 1.625rem;
+    font-weight: 900;
+    line-height: 1.1;
+    margin: 6px 0 8px;
+  }
+
+  .pillar-head p {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--ink-mid);
+  }
+
+  .offer-list {
+    flex: 1;
+  }
+
+  .offer-row {
+    padding: 16px 20px;
+    border-bottom: var(--rule-thin);
+  }
+
+  .offer-row:last-child {
+    border-bottom: none;
+  }
+
+  .offer-row--flagship {
+    background: rgba(232, 232, 50, 0.22);
+  }
+
+  .offer-row--blue {
+    background: rgba(39, 69, 228, 0.08);
+  }
+
+  .offer-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .offer-title-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .offer-row h4 {
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    font-weight: 900;
+    line-height: 1.2;
+  }
+
+  .offer-sub {
+    font-size: 0.875rem;
+    color: var(--ink-mid);
+    margin-top: 4px;
+  }
+
+  .offer-best {
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
+    margin-top: 6px;
+  }
+
+  .price-pill {
+    font-family: var(--font-label);
+    font-weight: 700;
+    font-size: 0.9375rem;
+    white-space: nowrap;
+    padding: 4px 12px;
+    border: var(--rule);
+    border-radius: 999px;
+    background: var(--cream);
+  }
+
+  .pillar-foot {
+    padding: 14px 20px;
+    border-top: var(--rule);
+    background: var(--cream-dark);
+  }
+
+  .pf-foot-link {
+    font-family: var(--font-label);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-bottom: 2px solid var(--blue);
+  }
+
+  .pf-foot-link:hover {
+    background: var(--yellow);
+  }
+
+  .secondary-strip {
+    border: var(--rule);
+    border-top: none;
+    background: var(--cream-dark);
+    padding: 16px 20px;
+  }
+
+  .secondary-strip-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .secondary-all-link {
+    font-family: var(--font-label);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .secondary-list {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+  }
+
+  .secondary-list li {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .secondary-list li::before {
+    content: '✦ ';
+    color: var(--blue);
+  }
+
+  /* Portfolio Masthead & Grid */
+  .portfolio-masthead {
+    text-align: center;
+    padding: 20px 16px;
+    border-bottom: var(--rule-thick);
+  }
+
+  .portfolio-masthead h2 {
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 6vw, 4.25rem);
+    font-weight: 900;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .portfolio-masthead .sub {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1rem;
+    margin-top: 8px;
+    color: var(--ink-muted);
+  }
+
+  .portfolio-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    border-left: var(--rule);
+  }
+
+  .archive-bar {
+    text-align: center;
+    padding: 24px 20px;
+    border: var(--rule);
+    border-top: none;
+    background: var(--cream-dark);
+  }
+
+  .archive-bar p {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 0.9375rem;
+    color: var(--ink-mid);
+    margin-bottom: 12px;
+  }
+
+  @media (max-width: 920px) {
+    .about-grid {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .col-rule {
+      height: 2px;
+      width: 100%;
+    }
+
+    .about-col {
+      padding: 0;
+    }
+
+    .ornament-col {
+      padding-left: 0;
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+
+    .stats-stack {
+      flex-direction: row;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .stat-card {
+      flex: 1;
+    }
+
+    .services-intro {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .services-lede {
+      border-right: none;
+      border-bottom: var(--rule);
+      padding-right: 0;
+      padding-bottom: 14px;
+    }
+
+    .services-tagline {
+      padding-left: 0;
+    }
+
+    .pillars-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 780px) {
+    .portfolio-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .stats-stack {
+      flex-direction: column;
+    }
+  }
+</style>

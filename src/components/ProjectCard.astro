@@ -1,0 +1,220 @@
+---
+import { urlFor } from '../lib/sanity';
+
+interface Props {
+  project: any;
+  featured?: boolean;
+}
+
+const { project, featured = false } = Astro.props;
+
+const imageUrl = project.coverImage?.asset
+  ? urlFor(project.coverImage).width(featured ? 1100 : 760).height(featured ? 700 : 500).fit('crop').auto('format').url()
+  : null;
+---
+
+<article class:list={['pf-card', featured && 'pf-card--featured']}>
+  <div class="pf-meta-row">
+    <span class="pf-industry">{project.industry || 'Web Design'}</span>
+    {project.year && <span class="pf-year">{project.year}</span>}
+  </div>
+
+  <h3 class="pf-title">
+    <a href={`/portfolio/${project.slug}`}>{project.title}</a>
+  </h3>
+
+  <p class="pf-client">{project.client}</p>
+
+  {
+    imageUrl && (
+      <a href={`/portfolio/${project.slug}`} class="pf-thumb" tabindex="-1" aria-hidden="true">
+        <img
+          src={imageUrl}
+          alt={project.coverImage?.alt || `${project.client} website showcase`}
+          width={featured ? 1100 : 760}
+          height={featured ? 700 : 500}
+          loading="lazy"
+        />
+      </a>
+    )
+  }
+
+  {
+    project.tags?.length > 0 && (
+      <div class="pf-tags">
+        {project.tags.map((tag: string, index: number) => (
+          <span class:list={['tag-pill', index > 0 && 'tag-pill--yellow']}>{tag}</span>
+        ))}
+      </div>
+    )
+  }
+
+  {project.summary && <p class="pf-summary">{project.summary}</p>}
+
+  <div class="pf-actions">
+    <a href={`/portfolio/${project.slug}`} class="pf-link">
+      Read Case Study →
+    </a>
+    {
+      project.liveUrl && (
+        <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" class="pf-live-link">
+          Live Site ↗
+        </a>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .pf-card {
+    background: var(--cream);
+    border-right: var(--rule);
+    border-bottom: var(--rule);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    transition: background-color 0.15s ease;
+  }
+
+  .pf-card:hover {
+    background: var(--cream-dark);
+  }
+
+  .pf-card--featured {
+    grid-column: span 2;
+  }
+
+  .pf-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: var(--rule-thin);
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+  }
+
+  .pf-industry {
+    font-family: var(--font-label);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .pf-year {
+    font-family: var(--font-label);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--ink);
+    background: var(--yellow);
+    padding: 1px 7px;
+  }
+
+  .pf-title {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 1.5rem;
+    line-height: 1.12;
+    margin-bottom: 6px;
+  }
+
+  .pf-card--featured .pf-title {
+    font-size: clamp(1.75rem, 3vw, 2.35rem);
+  }
+
+  .pf-title a {
+    text-decoration: none;
+    border-bottom: 3px solid var(--yellow);
+  }
+
+  .pf-title a:hover {
+    border-color: var(--ink);
+  }
+
+  .pf-client {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    margin-bottom: 12px;
+  }
+
+  .pf-thumb {
+    display: block;
+    border: var(--rule-thin);
+    overflow: hidden;
+    margin-bottom: 14px;
+    aspect-ratio: 3 / 2;
+    background: var(--cream-dark);
+  }
+
+  .pf-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.25s ease;
+  }
+
+  .pf-card:hover .pf-thumb img {
+    transform: scale(1.02);
+  }
+
+  .pf-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .pf-summary {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--ink-mid);
+    flex: 1;
+  }
+
+  .pf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: var(--rule-thin);
+  }
+
+  .pf-link {
+    font-family: var(--font-label);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-bottom: 2px solid var(--blue);
+  }
+
+  .pf-link:hover {
+    background: var(--yellow);
+  }
+
+  .pf-live-link {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    text-decoration: none;
+  }
+
+  .pf-live-link:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+
+  @media (max-width: 780px) {
+    .pf-card--featured {
+      grid-column: span 1;
+    }
+  }
+</style>

@@ -1,0 +1,157 @@
+---
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+
+const navLinks = [
+  { label: 'Home', href: '/' },
+  { label: 'Services', href: '/services' },
+  { label: 'Pricing', href: '/pricing' },
+  { label: 'Portfolio', href: '/portfolio' },
+  { label: 'About', href: '/about' },
+  { label: 'Resume', href: '/resume' },
+  { label: 'Links', href: '/links' },
+  { label: 'Contact', href: '/contact' },
+];
+
+function isActive(href: string, path: string): boolean {
+  if (href === '/') return path === '/';
+  return path === href || path.startsWith(`${href}/`);
+}
+---
+
+<nav class="nav-bar" aria-label="Main navigation">
+  <div class="nav-mobile-bar">
+    <span class="nav-mobile-label">Navigation</span>
+    <button
+      type="button"
+      class="nav-toggle"
+      aria-expanded="false"
+      aria-controls="primary-nav-list"
+      data-nav-toggle
+    >
+      Menu ☰
+    </button>
+  </div>
+
+  <div class="nav-links" id="primary-nav-list" data-nav-list>
+    {
+      navLinks.map((item) => {
+        const active = isActive(item.href, currentPath);
+        return (
+          <a
+            href={item.href}
+            class:list={['nav-link', active && 'is-active']}
+            aria-current={active ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        );
+      })
+    }
+  </div>
+</nav>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+  const list = document.querySelector<HTMLElement>('[data-nav-list]');
+  if (toggle && list) {
+    toggle.addEventListener('click', () => {
+      const open = list.classList.toggle('is-open');
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.textContent = open ? 'Close ✕' : 'Menu ☰';
+    });
+  }
+</script>
+
+<style>
+  .nav-bar {
+    background: var(--ink);
+    border-top: var(--rule);
+    border-bottom: var(--rule);
+  }
+
+  .nav-mobile-bar {
+    display: none;
+  }
+
+  .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .nav-link {
+    color: var(--cream);
+    text-decoration: none;
+    font-family: var(--font-label);
+    font-weight: 700;
+    font-size: 0.875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 10px 20px;
+    border-right: 1px solid #3a2e20;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .nav-link:first-child {
+    border-left: 1px solid #3a2e20;
+  }
+
+  .nav-link:hover,
+  .nav-link.is-active {
+    background: var(--yellow);
+    color: var(--ink);
+  }
+
+  @media (max-width: 760px) {
+    .nav-mobile-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      color: var(--cream);
+    }
+
+    .nav-mobile-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .nav-toggle {
+      background: var(--yellow);
+      color: var(--ink);
+      border: none;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      cursor: pointer;
+    }
+
+    .nav-links {
+      display: none;
+      flex-direction: column;
+      border-top: 1px solid #3a2e20;
+    }
+
+    .nav-links.is-open {
+      display: flex;
+    }
+
+    .nav-link,
+    .nav-link:first-child {
+      border-left: none;
+      border-right: none;
+      border-bottom: 1px solid #3a2e20;
+      padding: 11px 16px;
+    }
+  }
+</style>

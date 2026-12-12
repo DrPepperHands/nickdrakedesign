@@ -1,0 +1,539 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionFlag from '../components/SectionFlag.astro';
+import { getAllServices, getPricingPage, getSiteSettings } from '../lib/queries';
+
+const [settings, pricing, services] = await Promise.all([
+  getSiteSettings(),
+  getPricingPage(),
+  getAllServices(),
+]);
+
+const webDesign = (services || []).filter((s: any) => s.category === 'web-design');
+const audits = (services || []).filter((s: any) => s.category === 'web-audit');
+const carePlans = (services || []).filter((s: any) => s.category === 'care-plan');
+
+const flagshipAudit = audits.find((a: any) => a.isPrimaryOffer);
+const flagshipRebuild = webDesign.find((w: any) => w.isPrimaryOffer);
+---
+
+<BaseLayout
+  title="Pricing"
+  description="Transparent pricing for website optimization, refactors, full rebuilds, SEO + AEO audits, add-ons, and monthly care."
+  settings={settings}
+  compactHeader={true}
+>
+  <section class="page-hero">
+    <span class="label-caps page-eyebrow">Public Pricing Menu</span>
+    <h1 class="page-title">{pricing?.headline || 'Transparent Pricing. Zero Agency Markup.'}</h1>
+    <p class="page-lead">{pricing?.subhead}</p>
+    <div class="anchor-pills">
+      <a href="#web-design" class="pill-btn pill-btn--cream">Web Design Packages ↓</a>
+      <a href="#audits" class="pill-btn pill-btn--yellow">Website Audits (SEO + AEO) ↓</a>
+      <a href="#addons" class="pill-btn pill-btn--cream">Add-Ons & Care Plans ↓</a>
+    </div>
+  </section>
+
+  <!-- WEB DESIGN PRICING TABLE -->
+  <section aria-labelledby="web-design">
+    <SectionFlag label="Web Design Packages" id="web-design" />
+
+    <div class="table-wrap">
+      <div class="table-head">
+        <h2>Website Optimize, Refactor & Rebuild</h2>
+        <span>— Starting prices based on the condition of your current site</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Package</th>
+            <th>Best For</th>
+            <th>Core Scope</th>
+            <th>Timeline</th>
+            <th>Starting Price</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            webDesign.map((item: any) => (
+              <tr class:list={[item.isPrimaryOffer && 'row-highlight']}>
+                <td class="tier-cell">
+                  {item.title}
+                  {item.isPrimaryOffer && <span class="tag-pill tag-pill--blue">Fast-Track</span>}
+                </td>
+                <td>{item.bestFor}</td>
+                <td>{item.tagline}</td>
+                <td>{item.timeline || 'Custom'}</td>
+                <td class="price-cell">{item.startingPrice}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    {
+      flagshipRebuild && (
+        <div class="scope-box scope-box--blue">
+          <div class="scope-head">
+            <div>
+              <span class="label-caps">Flagship Website Offer</span>
+              <h3>{flagshipRebuild.title} (Fast-Track Business Website) — {flagshipRebuild.startingPrice}</h3>
+            </div>
+            <a href="/contact" class="pill-btn pill-btn--blue">Start Rebuild →</a>
+          </div>
+          <div class="scope-columns">
+            <div>
+              <h4>Included</h4>
+              <ul>
+                {(flagshipRebuild.deliverables || []).map((d: string) => (
+                  <li>{d}</li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h4>Excluded Unless Separately Quoted</h4>
+              <ul>
+                {(flagshipRebuild.exclusions || []).map((e: string) => (
+                  <li>{e}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      )
+    }
+  </section>
+
+  <!-- WEBSITE AUDIT PRICING -->
+  <section aria-labelledby="audits">
+    <SectionFlag label="Website Audit Pricing (SEO + AEO)" id="audits" />
+
+    {
+      pricing?.auditCreditNote && (
+        <div class="credit-banner">
+          <strong>$250 Redesign Credit:</strong> {pricing.auditCreditNote}
+        </div>
+      )
+    }
+
+    <div class="table-wrap">
+      <div class="table-head">
+        <h2>Search & AI Visibility Audits</h2>
+        <span>— Diagnosis & planning before implementation</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Audit Tier</th>
+            <th>Best For</th>
+            <th>Typical Range</th>
+            <th>Turnaround</th>
+            <th>Starting Price</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            audits.map((item: any) => (
+              <tr class:list={[item.isPrimaryOffer && 'row-highlight-yellow']}>
+                <td class="tier-cell">
+                  {item.title}
+                  {item.isPrimaryOffer && <span class="tag-pill tag-pill--yellow">Primary Offer</span>}
+                </td>
+                <td>{item.bestFor}</td>
+                <td>{item.priceRange || '—'}</td>
+                <td>{item.timeline || '7–10 business days'}</td>
+                <td class="price-cell">{item.startingPrice}</td>
+              </tr>
+            ))
+          }
+          <tr>
+            <td class="tier-cell">Implementation Consultation</td>
+            <td>Guided walkthrough & QA for internal teams</td>
+            <td>Hourly</td>
+            <td>On demand</td>
+            <td class="price-cell">$125/hour</td>
+          </tr>
+          <tr>
+            <td class="tier-cell">Audit Presentation</td>
+            <td>Live stakeholder findings & roadmap session</td>
+            <td>Standalone</td>
+            <td>Scheduled</td>
+            <td class="price-cell">$250</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    {
+      flagshipAudit && (
+        <div class="scope-box scope-box--yellow">
+          <div class="scope-head">
+            <div>
+              <span class="label-caps">Flagship Audit Offer</span>
+              <h3>{flagshipAudit.title} — {flagshipAudit.startingPrice}</h3>
+            </div>
+            <a href="/contact" class="pill-btn pill-btn--yellow">Request an Audit →</a>
+          </div>
+          <div class="scope-columns">
+            <div>
+              <h4>Deliverables Included</h4>
+              <ul>
+                {(flagshipAudit.deliverables || []).map((d: string) => (
+                  <li>{d}</li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h4>Excluded (Quoted Separately)</h4>
+              <ul>
+                {(flagshipAudit.exclusions || []).map((e: string) => (
+                  <li>{e}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      )
+    }
+  </section>
+
+  <!-- ADD-ONS & CARE PLANS -->
+  <section aria-labelledby="addons">
+    <SectionFlag label="Transparent Add-Ons & Monthly Care" id="addons" />
+
+    <div class="addons-grid">
+      <div class="table-wrap" style="margin-top: 0;">
+        <div class="table-head">
+          <h2>Optional Add-Ons</h2>
+          <span>— Separate content, migration & integration items</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Details</th>
+              <th>Suggested Price</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              (pricing?.addOns || []).map((addon: any) => (
+                <tr>
+                  <td class="tier-cell">{addon.name}</td>
+                  <td>{addon.notes || '—'}</td>
+                  <td class="price-cell">{addon.price}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="care-card">
+        <span class="label-caps">Optional Ongoing Support</span>
+        <h3>Monthly Website Care</h3>
+        <p class="body-text">
+          Hosting and maintenance are never mandatory. Need hands-off updates, backups, and
+          security? Choose a simple care plan.
+        </p>
+        {
+          carePlans.map((plan: any) => (
+            <div class="care-featured">
+              <div class="care-price-row">
+                <strong>{plan.title}</strong>
+                <span class="price-cell">{plan.startingPrice}</span>
+              </div>
+              <p>{plan.tagline}</p>
+              <ul>
+                {(plan.deliverables || []).map((d: string) => (
+                  <li>{d}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+        {pricing?.hourlyRateNote && <p class="rate-note">{pricing.hourlyRateNote}</p>}
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQs -->
+  {
+    pricing?.faqs?.length > 0 && (
+      <section aria-labelledby="pricing-faq">
+        <SectionFlag label="Common Questions" id="pricing-faq" />
+        <div class="faq-grid">
+          {pricing.faqs.map((faq: any) => (
+            <article class="faq-card">
+              <h3>{faq.question}</h3>
+              <p class="body-text">{faq.answer}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .page-hero {
+    padding: 32px 0 28px;
+    border-bottom: var(--rule-thick);
+  }
+
+  .page-eyebrow {
+    display: inline-block;
+    background: var(--yellow);
+    padding: 3px 10px;
+    border: var(--rule-thin);
+    margin-bottom: 12px;
+  }
+
+  .page-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.125rem, 5vw, 3.5rem);
+    font-weight: 900;
+    line-height: 1.04;
+  }
+
+  .page-lead {
+    margin-top: 12px;
+    max-width: 740px;
+    font-size: 1.0625rem;
+    color: var(--ink-mid);
+  }
+
+  .anchor-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .credit-banner {
+    margin-top: 20px;
+    padding: 14px 18px;
+    border: var(--rule);
+    background: var(--yellow-light);
+    font-size: 0.9375rem;
+  }
+
+  .table-wrap {
+    margin-top: 20px;
+    border: var(--rule);
+    overflow-x: auto;
+    background: var(--cream);
+  }
+
+  .table-head {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .table-head h2 {
+    font-family: var(--font-label);
+    font-size: 1rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .table-head span {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 0.875rem;
+    color: var(--cream-dark);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+
+  th {
+    background: var(--cream-dark);
+    font-family: var(--font-label);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: var(--rule);
+    border-right: var(--rule-thin);
+  }
+
+  td {
+    padding: 11px 14px;
+    border-bottom: var(--rule-thin);
+    border-right: var(--rule-thin);
+    vertical-align: top;
+  }
+
+  .tier-cell {
+    font-family: var(--font-display);
+    font-weight: 700;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .price-cell {
+    font-family: var(--font-label);
+    font-weight: 700;
+    font-size: 1rem;
+    white-space: nowrap;
+    background: linear-gradient(135deg, var(--cream) 45%, var(--yellow-light) 100%);
+  }
+
+  .row-highlight td {
+    background: rgba(39, 69, 228, 0.06);
+  }
+
+  .row-highlight-yellow td {
+    background: rgba(232, 232, 50, 0.16);
+  }
+
+  .scope-box {
+    margin-top: 20px;
+    border: var(--rule);
+    padding: 22px;
+  }
+
+  .scope-box--blue {
+    background: #eef2ff;
+  }
+
+  .scope-box--yellow {
+    background: #fbfbe0;
+  }
+
+  .scope-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 14px;
+    border-bottom: var(--rule-thin);
+    margin-bottom: 16px;
+  }
+
+  .scope-head h3 {
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 900;
+    margin-top: 4px;
+  }
+
+  .scope-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .scope-columns h4 {
+    font-family: var(--font-label);
+    font-size: 0.8125rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .scope-columns ul {
+    padding-left: 18px;
+    font-size: 0.9375rem;
+    line-height: 1.65;
+  }
+
+  .addons-grid {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .care-card {
+    border: var(--rule);
+    background: var(--cream-dark);
+    padding: 20px;
+  }
+
+  .care-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 900;
+    margin: 6px 0 8px;
+  }
+
+  .care-featured {
+    margin-top: 14px;
+    border: var(--rule);
+    background: var(--cream);
+    padding: 14px;
+  }
+
+  .care-price-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .care-featured p {
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+    margin-bottom: 8px;
+  }
+
+  .care-featured ul {
+    padding-left: 18px;
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+
+  .rate-note {
+    margin-top: 14px;
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
+    line-height: 1.55;
+  }
+
+  .faq-grid {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    border-left: var(--rule);
+    border-top: var(--rule);
+  }
+
+  .faq-card {
+    border-right: var(--rule);
+    border-bottom: var(--rule);
+    padding: 20px;
+    background: var(--cream);
+  }
+
+  .faq-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    font-weight: 900;
+    margin-bottom: 8px;
+  }
+
+  @media (max-width: 860px) {
+    .scope-columns,
+    .addons-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
