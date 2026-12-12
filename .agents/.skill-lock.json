@@ -1,0 +1,64 @@
+{
+  "dismissed": {
+    "findSkillsPrompt": true
+  },
+  "lastSelectedAgents": [
+    "amp",
+    "cline",
+    "codex",
+    "cursor",
+    "droid",
+    "fx",
+    "gemini-cli",
+    "github-copilot",
+    "kilo",
+    "kimi-code-cli",
+    "opencode",
+    "pi",
+    "warp",
+    "zed"
+  ],
+  "skills": {
+    "find-skills": {
+      "commit": "d6a9216cb6f70efaec9906aa923dd4a3d4b1f5a3",
+      "installedAt": "2026-12-12T04:59:13.286Z",
+      "skillFolderHash": "76a98a285cb0434f3d39e1a873823556330e398b",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "source": "vercel-labs/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/vercel-labs/skills.git",
+      "updatedAt": "2026-12-12T04:59:13.286Z"
+    },
+    "impeccable": {
+      "commit": "2fc5e1459efbbf06d92c7306517c286bf12490cf",
+      "installedAt": "2026-11-27T20:10:35.912Z",
+      "skillFolderHash": "235e068f9d3fc2402691a14e3e0f4b8ca4b070cb",
+      "skillPath": ".agents/skills/impeccable/SKILL.md",
+      "source": "pbakaus/impeccable",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/pbakaus/impeccable.git",
+      "updatedAt": "2026-11-27T20:10:35.912Z"
+    },
+    "sanity-best-practices": {
+      "commit": "8894f923327905f01eea9ff4dab0c04dcfc17783",
+      "installedAt": "2026-12-08T04:25:38.478Z",
+      "skillFolderHash": "d718ca2e8c5211c10caa86c4cdbf5ce09d46ea77",
+      "skillPath": "skills/sanity-best-practices/SKILL.md",
+      "source": "sanity-io/agent-toolkit",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/sanity-io/agent-toolkit.git",
+      "updatedAt": "2026-12-08T04:25:38.478Z"
+    },
+    "sanity-migration": {
+      "commit": "8894f923327905f01eea9ff4dab0c04dcfc17783",
+      "installedAt": "2026-12-08T04:25:38.483Z",
+      "skillFolderHash": "89491b0d00b52d185ad87a337641e467b7bfef6c",
+      "skillPath": "skills/sanity-migration/SKILL.md",
+      "source": "sanity-io/agent-toolkit",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/sanity-io/agent-toolkit.git",
+      "updatedAt": "2026-12-08T04:25:38.483Z"
+    }
+  },
+  "version": 3
+}
