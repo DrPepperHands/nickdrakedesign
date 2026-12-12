@@ -1,0 +1,28 @@
+:root {
+  /* Core Palette */
+  --cream: #f5f0e8;
+  --cream-dark: #e8e0cc;
+  --ink: #1a1410;
+  --ink-mid: #2c2418;
+  --ink-muted: #5a4e40;
+  --yellow: #e8e832;
+  --yellow-light: #f5f5a3;
+  --yellow-dark: #c8c800;
+  --blue: #2745e4;
+  --blue-dark: #1a32b8;
+
+  /* Editorial Rules */
+  --rule-thin: 1px solid var(--ink);
+  --rule: 2px solid var(--ink);
+  --rule-thick: 4px solid var(--ink);
+  --rule-heavy: 8px solid var(--ink);
+
+  /* Simplified 3-Family Typography */
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-label: 'Oswald', sans-serif;
+
+  /* Layout */
+  --container-max: 1120px;
+  --gutter: 24px;
+}

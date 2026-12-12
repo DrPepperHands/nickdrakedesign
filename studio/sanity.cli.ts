@@ -3,7 +3,14 @@ import {defineCliConfig} from 'sanity/cli'
 export default defineCliConfig({
   api: {
     projectId: '58el8go1',
-    dataset: 'production'
+    dataset: 'production',
+  },
+  typegen: {
+    enabled: true,
+    path: '../src/**/*.{ts,tsx,astro}',
+    schema: 'schema.json',
+    generates: '../src/sanity.types.ts',
+    overloadClientMethods: true,
   },
   deployment: {
     /**
