@@ -213,33 +213,42 @@ const phoneHref = `tel:${phone.replace(/[^0-9]/g, '')}`;
     gap: 20px;
   }
 
-  .info-card,
-  .expect-card {
+  .info-card {
     border: var(--rule);
-    padding: 20px;
+    padding: 0;
     background: var(--cream-dark);
   }
 
+  .info-card > .label-caps {
+    display: block;
+    padding: 12px 20px;
+    border-bottom: var(--rule-thin);
+    background: var(--navy-950);
+    color: var(--paper-50);
+  }
+
   .expect-card {
+    border: var(--rule);
+    padding: 20px;
     background: var(--yellow-light);
   }
 
   .detail-list {
-    margin-top: 12px;
+    margin-top: 0;
   }
 
   .detail-row {
     display: flex;
+    align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 10px 0;
+    padding: 12px 20px;
     border-bottom: var(--rule-thin);
     font-size: 0.9375rem;
   }
 
   .detail-row--last {
     border-bottom: none;
-    padding-bottom: 0;
   }
 
   .d-lbl {

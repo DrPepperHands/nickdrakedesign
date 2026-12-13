@@ -20,37 +20,39 @@ const imageUrl = project.coverImage?.asset
     {project.year && <span class="pf-year tabular">{project.year}</span>}
   </div>
 
-  <h3 class="pf-title">
-    <a href={`/portfolio/${project.slug}`}>{project.title}</a>
-  </h3>
+  <div class="pf-body">
+    <h3 class="pf-title">
+      <a href={`/portfolio/${project.slug}`}>{project.title}</a>
+    </h3>
 
-  <p class="pf-client">{project.client}</p>
+    <p class="pf-client">{project.client}</p>
 
-  {
-    imageUrl && (
-      <a href={`/portfolio/${project.slug}`} class="pf-thumb" tabindex="-1" aria-hidden="true">
-        <img
-          src={imageUrl}
-          alt={project.coverImage?.alt || `${project.client} website showcase`}
-          width={featured ? 1100 : 760}
-          height={featured ? 680 : 480}
-          decoding="async"
-        />
-      </a>
-    )
-  }
+    {
+      imageUrl && (
+        <a href={`/portfolio/${project.slug}`} class="pf-thumb" tabindex="-1" aria-hidden="true">
+          <img
+            src={imageUrl}
+            alt={project.coverImage?.alt || `${project.client} website showcase`}
+            width={featured ? 1100 : 760}
+            height={featured ? 680 : 480}
+            decoding="async"
+          />
+        </a>
+      )
+    }
 
-  {
-    project.tags?.length > 0 && (
-      <div class="pf-tags">
-        {project.tags.map((tag: string, index: number) => (
-          <span class:list={['pf-tag', index === 0 && 'pf-tag--accent']}>{tag}</span>
-        ))}
-      </div>
-    )
-  }
+    {
+      project.tags?.length > 0 && (
+        <div class="pf-tags">
+          {project.tags.map((tag: string, index: number) => (
+            <span class:list={['pf-tag', index === 0 && 'pf-tag--accent']}>{tag}</span>
+          ))}
+        </div>
+      )
+    }
 
-  {project.summary && <p class="pf-summary">{project.summary}</p>}
+    {project.summary && <p class="pf-summary">{project.summary}</p>}
+  </div>
 
   <div class="pf-actions">
     <a href={`/portfolio/${project.slug}`} class="pf-link">
@@ -77,7 +79,7 @@ const imageUrl = project.coverImage?.asset
     background: var(--paper-50);
     border-right: 1px solid var(--line-on-light);
     border-bottom: 1px solid var(--line-on-light);
-    padding: 24px;
+    padding: 0;
     display: flex;
     flex-direction: column;
     transition: background-color 0.15s ease;
@@ -95,29 +97,39 @@ const imageUrl = project.coverImage?.asset
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 12px;
     border-bottom: 1px solid var(--line-on-light);
-    padding-bottom: 10px;
-    margin-bottom: 14px;
+    padding: 12px 24px;
   }
 
   .pf-industry {
     font-family: var(--font-mono);
     font-size: 0.75rem;
     font-weight: 500;
+    line-height: 1;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--ink-400);
   }
 
   .pf-year {
+    display: inline-flex;
+    align-items: center;
     font-family: var(--font-mono);
     font-size: 0.75rem;
     font-weight: 700;
+    line-height: 1;
     letter-spacing: 0.08em;
     color: var(--navy-950);
     background: var(--yellow-300);
-    padding: 2px 8px;
+    padding: 4px 8px;
+  }
+
+  .pf-body {
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
   }
 
   .pf-title {
@@ -207,8 +219,7 @@ const imageUrl = project.coverImage?.asset
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-top: 18px;
-    padding-top: 14px;
+    padding: 14px 24px;
     border-top: 1px solid var(--line-on-light);
   }
 
@@ -312,6 +323,13 @@ const imageUrl = project.coverImage?.asset
   @media (max-width: 780px) {
     .pf-card--featured {
       grid-column: span 1;
+    }
+
+    .pf-meta-row,
+    .pf-body,
+    .pf-actions {
+      padding-left: 18px;
+      padding-right: 18px;
     }
   }
 </style>

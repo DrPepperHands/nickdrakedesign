@@ -16,7 +16,6 @@ const auditOffers = (services || []).filter(
 const webDesignOffers = (services || []).filter(
   (s: any) => s.category === 'web-design' && s.featuredOnHome,
 );
-const secondaryServices = (services || []).filter((s: any) => s.category === 'secondary');
 
 const featuredProjects = home?.featuredProjects || [];
 
@@ -62,7 +61,6 @@ const phoneHref = `tel:${phone.replace(/[^0-9]/g, '')}`;
                 <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
               </svg>
             </a>
-            <a href="/about" class="pill-btn pill-btn--cream">About Nick</a>
           </div>
         </div>
 
@@ -106,16 +104,14 @@ const phoneHref = `tel:${phone.replace(/[^0-9]/g, '')}`;
 
         <div class="ornament-col">
           <div class="concentric-cell" aria-hidden="true">
-            <svg class="concentric" viewBox="0 0 180 180" fill="none">
-              <circle cx="90" cy="90" r="86" stroke="#2745E4" stroke-width="1.5" />
-              <circle cx="90" cy="90" r="74" stroke="#2745E4" stroke-width="1.5" />
-              <circle cx="90" cy="90" r="62" stroke="#2745E4" stroke-width="1.5" />
-              <circle cx="90" cy="90" r="50" stroke="#2745E4" stroke-width="1.5" />
-              <circle cx="90" cy="90" r="38" stroke="#2745E4" stroke-width="1.5" />
-              <circle cx="90" cy="90" r="26" stroke="#2745E4" stroke-width="1.5" />
-              <circle cx="90" cy="90" r="14" stroke="#2745E4" stroke-width="1.5" />
-              <circle cx="90" cy="90" r="5" fill="#2745E4" />
-            </svg>
+            <img
+              src="/images/trust-spiral.svg"
+              alt=""
+              class="trust-spiral-img"
+              width="260"
+              height="220"
+              decoding="async"
+            />
           </div>
 
           <div class="stats-stack">
@@ -241,35 +237,6 @@ const phoneHref = `tel:${phone.replace(/[^0-9]/g, '')}`;
           </div>
         </div>
       </div>
-
-      <!-- Secondary Services Strip -->
-      {
-        secondaryServices.length > 0 && (
-          <div class="secondary-strip">
-            <div class="secondary-strip-head">
-              <span class="label-caps">
-                {home?.secondaryServicesLabel || 'Also Available — Creative & Marketing Capabilities'}
-              </span>
-              <a href="/services" class="secondary-all-link">
-                <span>All Services</span>
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
-                </svg>
-              </a>
-            </div>
-            <ul class="secondary-list">
-              {secondaryServices.map((item: any) => (
-                <li>
-                  <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
-                    <path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.5" />
-                  </svg>
-                  <span>{item.title}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )
-      }
     </div>
   </section>
 
@@ -373,16 +340,18 @@ const phoneHref = `tel:${phone.replace(/[^0-9]/g, '')}`;
   .pull-quote {
     border: 1px solid var(--blue-500);
     background: var(--blue-50);
-    padding: 18px 20px;
+    padding: 20px 22px;
     margin-bottom: 20px;
   }
 
   .pull-quote p {
     font-family: var(--font-display);
-    font-weight: 600;
-    font-size: 1.125rem;
-    line-height: 1.4;
-    color: var(--navy-950);
+    font-weight: 700;
+    font-size: clamp(1.25rem, 1.55vw, 1.5rem);
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    color: var(--blue-500);
+    text-wrap: balance;
   }
 
   .info-box {
@@ -404,14 +373,14 @@ const phoneHref = `tel:${phone.replace(/[^0-9]/g, '')}`;
   }
 
   .info-rows {
-    padding: 4px 14px;
+    padding: 0;
   }
 
   .info-row {
     display: flex;
     justify-content: space-between;
     gap: 12px;
-    padding: 8px 0;
+    padding: 10px 14px;
     border-bottom: 1px solid var(--line-on-light);
     font-size: 0.875rem;
   }
@@ -453,18 +422,20 @@ const phoneHref = `tel:${phone.replace(/[^0-9]/g, '')}`;
   }
 
   .concentric-cell {
-    padding: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    min-height: 210px;
     border-bottom: 1px solid var(--line-on-light);
     background: var(--blue-50);
   }
 
-  .concentric {
-    width: 150px;
-    height: 150px;
-    flex-shrink: 0;
+  .trust-spiral-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
   }
 
   .stats-stack {
@@ -533,7 +504,7 @@ const phoneHref = `tel:${phone.replace(/[^0-9]/g, '')}`;
     padding: 28px;
     display: flex;
     align-items: center;
-    background: var(--paper-100);
+    background: var(--paper-50);
   }
 
   .services-tagline {
@@ -592,11 +563,14 @@ const phoneHref = `tel:${phone.replace(/[^0-9]/g, '')}`;
 
   .offer-list {
     flex: 1;
+    display: grid;
+    grid-auto-rows: 1fr;
   }
 
   .offer-row {
     padding: 18px 28px;
     border-bottom: 1px solid var(--line-on-light);
+    background: var(--paper-50);
     transition: background-color 0.15s ease;
   }
 
@@ -606,14 +580,6 @@ const phoneHref = `tel:${phone.replace(/[^0-9]/g, '')}`;
 
   .offer-row:hover {
     background: var(--paper-100);
-  }
-
-  .offer-row--flagship {
-    background: rgba(245, 245, 163, 0.35);
-  }
-
-  .offer-row--blue {
-    background: rgba(39, 69, 228, 0.06);
   }
 
   .offer-top {
@@ -695,63 +661,6 @@ const phoneHref = `tel:${phone.replace(/[^0-9]/g, '')}`;
     transform: translateX(4px);
   }
 
-  .secondary-strip {
-    border: 1px solid var(--line-on-light);
-    border-top: none;
-    background: var(--paper-100);
-    padding: 20px 28px;
-  }
-
-  .secondary-strip-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 14px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--line-on-light);
-  }
-
-  .secondary-all-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    text-decoration: none;
-    color: var(--blue-500);
-  }
-
-  .secondary-all-link:hover {
-    color: var(--ink-900);
-  }
-
-  .secondary-list {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px 22px;
-  }
-
-  .secondary-list li {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: var(--ink-900);
-  }
-
-  .secondary-list svg {
-    color: var(--blue-500);
-    flex-shrink: 0;
-  }
-
   /* Portfolio Masthead & Grid (Deep Navy #0A1344) */
   .portfolio-masthead {
     display: flex;
@@ -762,7 +671,7 @@ const phoneHref = `tel:${phone.replace(/[^0-9]/g, '')}`;
     padding: 28px;
     border: 1px solid var(--line-on-dark);
     border-top: none;
-    background: var(--navy-900);
+    background: var(--blue-500);
   }
 
   .portfolio-masthead h2 {
@@ -797,7 +706,7 @@ const phoneHref = `tel:${phone.replace(/[^0-9]/g, '')}`;
     padding: 24px 28px;
     border: 1px solid var(--line-on-dark);
     border-top: none;
-    background: var(--navy-900);
+    background: var(--blue-500);
   }
 
   .archive-bar p {
@@ -834,7 +743,6 @@ const phoneHref = `tel:${phone.replace(/[^0-9]/g, '')}`;
     .pillar-head,
     .offer-row,
     .pf-foot-link,
-    .secondary-strip,
     .portfolio-masthead,
     .archive-bar {
       padding-left: 20px;
