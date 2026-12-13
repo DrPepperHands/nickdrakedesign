@@ -1,156 +1,765 @@
 ---
-import NddMonogram from './NddMonogram.astro';
+import Ticker from './Ticker.astro';
 
 interface Props {
   brandName?: string;
   editionLabel?: string;
   tagline?: string;
+  heroIntro?: string;
+  tickerItems?: string[];
   ctaLabel?: string;
   ctaHref?: string;
   compact?: boolean;
+  currentPath?: string;
 }
 
 const {
   brandName = 'Nick Drake Design',
   editionLabel = 'Established 2015 · Nick Drake Design · Wichita, Kansas',
   tagline = 'Kick-a** creative. Smart-a** strategy. No agency BS.',
+  heroIntro = 'Wichita web design, SEO + AEO visibility audits, and brand strategy. Transparent public pricing, 100% client ownership, and direct senior execution.',
+  tickerItems = [
+    'Wichita Web Design',
+    'SEO + AEO Audits',
+    'Branding & Identity',
+    'Audits from $695',
+    'Websites from $750',
+    'youlookcool.org',
+  ],
   ctaLabel = 'Free Consultation',
   ctaHref = '/contact',
   compact = false,
+  currentPath = '/',
 } = Astro.props;
+
+const navLinks = [
+  { label: 'Home', href: '/' },
+  { label: 'Services', href: '/services' },
+  { label: 'Pricing', href: '/pricing' },
+  { label: 'Portfolio', href: '/portfolio' },
+  { label: 'About', href: '/about' },
+  { label: 'Resume', href: '/resume' },
+  { label: 'Links', href: '/links' },
+  { label: 'Contact', href: '/contact' },
+];
+
+function isActive(href: string, path: string): boolean {
+  if (href === '/') return path === '/';
+  return path === href || path.startsWith(`${href}/`);
+}
 ---
 
-<header class:list={['masthead', compact && 'masthead--compact']}>
-  <div class="masthead-top">
-    <span class="edition">{editionLabel}</span>
-    <a href={ctaHref} class="pill-btn pill-btn--blue masthead-cta">{ctaLabel}</a>
-  </div>
-
-  <div class="masthead-hero">
-    <a href="/" class="masthead-brand-link" aria-label={`${brandName} Home`}>
-      <span class="masthead-monogram">
-        <NddMonogram size={compact ? 52 : 76} />
-      </span>
-      <span class="masthead-wordmark">{brandName}</span>
-    </a>
-
-    {
-      !compact && (
-        <div class="masthead-sub">
-          <div class="rule-line" />
-          <p>{tagline}</p>
-          <div class="rule-line" />
+<header class:list={['bp-hero-frame', compact && 'bp-hero-frame--compact']}>
+  {
+    !compact ? (
+      <div class="bp-hero-canvas">
+        {/* Row 1: Top Utility Row */}
+        <div class="bp-hero-top">
+          <div class="bp-cell bp-cell--edition">
+            <span class="bp-mono-meta">{editionLabel}</span>
+          </div>
+          <button
+            type="button"
+            class="bp-cell bp-cell--menu"
+            aria-expanded="false"
+            aria-controls="blueprint-menu-drawer"
+            data-menu-toggle
+          >
+            <span class="bp-mono-meta" data-menu-label>MENU</span>
+            <svg class="bp-spiral" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M12 12c0-1.1.9-2 2-2s2 .9 2 2c0 2.2-1.8 4-4 4s-4-1.8-4-4c0-3.3 2.7-6 6-6 4.4 0 8 3.6 8 8 0 5.5-4.5 10-10 10S2 19.5 2 14C2 7.4 7.4 2 14 2"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="square"
+              />
+            </svg>
+          </button>
         </div>
-      )
-    }
-  </div>
+
+        {/* Collapsible Blueprint Navigation Drawer */}
+        <nav
+          id="blueprint-menu-drawer"
+          class="bp-menu-drawer"
+          aria-label="Main navigation"
+          hidden
+          data-menu-drawer
+        >
+          <div class="bp-drawer-grid">
+            {navLinks.map((item) => {
+              const active = isActive(item.href, currentPath);
+              return (
+                <a
+                  href={item.href}
+                  class:list={['bp-drawer-link', active && 'is-active']}
+                  aria-current={active ? 'page' : undefined}
+                >
+                  <span>{item.label}</span>
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+                  </svg>
+                </a>
+              );
+            })}
+          </div>
+        </nav>
+
+        {/* Row 2: Full-Width Stylized Wordmark */}
+        <div class="bp-wordmark-row">
+          <a href="/" class="bp-wordmark-link" aria-label={`${brandName} Home`}>
+            <img
+              src="/images/nick-drake-design-wordmark.png"
+              alt={brandName}
+              class="bp-wordmark-img"
+              width="1200"
+              height="160"
+              decoding="async"
+            />
+          </a>
+        </div>
+
+        {/* Row 3: Display Headline + Structural Rail */}
+        <div class="bp-headline-row">
+          <div class="bp-cell bp-cell--headline">
+            <p class="bp-hero-statement">{tagline}</p>
+          </div>
+          <div class="bp-cell bp-cell--rail" aria-hidden="true">
+            <span class="bp-coord">ICT // EST. 2015</span>
+          </div>
+        </div>
+
+        {/* Row 4: Offset Mono Intro */}
+        <div class="bp-intro-row">
+          <div class="bp-cell bp-cell--spacer" aria-hidden="true">
+            <span class="bp-coord">37.6872° N · 97.3301° W</span>
+          </div>
+          <div class="bp-cell bp-cell--mono-intro">
+            <p class="bp-mono-body">{heroIntro}</p>
+          </div>
+          <div class="bp-cell bp-cell--spacer-right" aria-hidden="true"></div>
+        </div>
+
+        {/* Row 5: Enlarged Concentric Rings (fills cell) + Flush Consultation CTA */}
+        <div class="bp-rings-row">
+          <div class="bp-cell bp-cell--arcs" aria-hidden="true">
+            <svg
+              class="bp-arcs-svg"
+              viewBox="0 0 1200 320"
+              preserveAspectRatio="xMidYMax slice"
+              fill="none"
+            >
+              <circle cx="600" cy="420" r="105" stroke="#F5F4EE" stroke-width="8" />
+              <circle cx="600" cy="420" r="158" stroke="#F5F4EE" stroke-width="8" />
+              <circle cx="600" cy="420" r="211" stroke="#F5F4EE" stroke-width="8" />
+              <circle cx="600" cy="420" r="264" stroke="#F5F4EE" stroke-width="8" />
+              <circle cx="600" cy="420" r="317" stroke="#F5F4EE" stroke-width="8" />
+              <circle cx="600" cy="420" r="370" stroke="#F5F4EE" stroke-width="8" />
+              <circle cx="600" cy="420" r="423" stroke="#F5F4EE" stroke-width="8" />
+              <circle cx="600" cy="420" r="476" stroke="#F5F4EE" stroke-width="8" />
+              <circle cx="600" cy="420" r="529" stroke="#F5F4EE" stroke-width="8" />
+              <circle cx="600" cy="420" r="582" stroke="#F5F4EE" stroke-width="8" />
+              <circle cx="600" cy="420" r="635" stroke="#F5F4EE" stroke-width="8" />
+              <circle cx="600" cy="420" r="688" stroke="#F5F4EE" stroke-width="8" />
+              <circle cx="600" cy="420" r="741" stroke="#F5F4EE" stroke-width="8" />
+              <circle cx="600" cy="420" r="794" stroke="#F5F4EE" stroke-width="8" />
+              <circle cx="600" cy="420" r="847" stroke="#F5F4EE" stroke-width="8" />
+            </svg>
+          </div>
+
+          <div class="bp-cell bp-cell--cta-col">
+            <div class="bp-cta-top-band">
+              <a href={ctaHref} class="bp-flush-cta">
+                {ctaLabel}
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Row 6: Bottom Marquee (cropped to spiral cell width) + Ruled Vertically-Centered View Work */}
+        <div class="bp-footer-row">
+          <div class="bp-cell bp-cell--marquee">
+            <Ticker items={tickerItems} variant="hero" />
+          </div>
+          <div class="bp-cell bp-cell--view-work">
+            <a href="#portfolio" class="bp-view-work">
+              <span>VIEW WORK</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path
+                  d="M3 8h10M9 4l4 4-4 4"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="square"
+                />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    ) : (
+      <div class="bp-compact-canvas">
+        <div class="bp-compact-inner">
+          <a href="/" class="bp-compact-brand" aria-label={`${brandName} Home`}>
+            <img
+              src="/images/nick-drake-design-wordmark.png"
+              alt={brandName}
+              class="bp-compact-wordmark"
+              width="340"
+              height="46"
+              decoding="async"
+            />
+          </a>
+          <span class="bp-compact-meta">{editionLabel}</span>
+          <a href={ctaHref} class="bp-compact-cta">
+            {ctaLabel}
+          </a>
+          <button
+            type="button"
+            class="bp-compact-menu"
+            aria-expanded="false"
+            aria-controls="blueprint-menu-drawer"
+            data-menu-toggle
+          >
+            <span class="bp-mono-meta" data-menu-label>MENU</span>
+            <svg class="bp-spiral" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M12 12c0-1.1.9-2 2-2s2 .9 2 2c0 2.2-1.8 4-4 4s-4-1.8-4-4c0-3.3 2.7-6 6-6 4.4 0 8 3.6 8 8 0 5.5-4.5 10-10 10S2 19.5 2 14C2 7.4 7.4 2 14 2"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="square"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <nav
+          id="blueprint-menu-drawer"
+          class="bp-menu-drawer"
+          aria-label="Main navigation"
+          hidden
+          data-menu-drawer
+        >
+          <div class="bp-drawer-grid">
+            {navLinks.map((item) => {
+              const active = isActive(item.href, currentPath);
+              return (
+                <a
+                  href={item.href}
+                  class:list={['bp-drawer-link', active && 'is-active']}
+                  aria-current={active ? 'page' : undefined}
+                >
+                  <span>{item.label}</span>
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+                  </svg>
+                </a>
+              );
+            })}
+          </div>
+        </nav>
+      </div>
+    )
+  }
 </header>
 
+<script>
+  const toggleBtn = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const labelEl = document.querySelector<HTMLElement>('[data-menu-label]');
+  const drawer = document.querySelector<HTMLElement>('[data-menu-drawer]');
+
+  if (toggleBtn && drawer) {
+    const setOpen = (open: boolean) => {
+      drawer.hidden = !open;
+      toggleBtn.setAttribute('aria-expanded', String(open));
+      if (labelEl) labelEl.textContent = open ? 'CLOSE' : 'MENU';
+    };
+
+    toggleBtn.addEventListener('click', () => {
+      setOpen(drawer.hidden);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !drawer.hidden) {
+        setOpen(false);
+        toggleBtn.focus();
+      }
+    });
+  }
+</script>
+
 <style>
-  .masthead {
-    padding: 18px 0 0;
+  .bp-hero-frame {
+    --rail-w: clamp(240px, 23vw, 340px);
+    background: var(--navy-950);
+    padding-bottom: var(--frame-pad);
   }
 
-  .masthead-top {
+  .bp-hero-canvas {
+    background: var(--blue-500);
+    color: var(--text-on-dark);
+    border: 1px solid var(--line-on-dark);
+    width: 100%;
+  }
+
+  /* Row 1: Top Utility Row */
+  .bp-hero-top {
+    display: grid;
+    grid-template-columns: 1fr var(--rail-w);
+    border-bottom: 1px solid var(--line-on-dark);
+  }
+
+  .bp-cell--edition {
+    padding: 12px clamp(18px, 2.5vw, 32px);
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    border-bottom: var(--rule-thin);
-    padding-bottom: 10px;
-    margin-bottom: 10px;
   }
 
-  .edition {
-    font-family: var(--font-display);
-    font-style: italic;
-    font-size: 0.9375rem;
-    color: var(--ink-mid);
-  }
-
-  .masthead-cta {
-    padding: 6px 18px;
-    font-size: 0.75rem;
-    white-space: nowrap;
-  }
-
-  .masthead-hero {
-    text-align: center;
-    padding: 14px 0 8px;
-  }
-
-  .masthead--compact .masthead-hero {
-    padding: 8px 0 12px;
-  }
-
-  .masthead-brand-link {
-    display: inline-flex;
+  .bp-cell--menu {
+    padding: 12px clamp(18px, 2.5vw, 28px);
+    border: none;
+    border-left: 1px solid var(--line-on-dark);
+    background: transparent;
+    display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 20px;
-    text-decoration: none;
-    color: var(--ink);
+    justify-content: flex-end;
+    gap: 12px;
+    color: var(--text-on-dark);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
   }
 
-  .masthead-monogram {
-    display: inline-flex;
-    padding: 4px;
-    background: var(--yellow);
-    border: var(--rule);
+  .bp-cell--menu:hover,
+  .bp-cell--menu[aria-expanded='true'] {
+    background: var(--yellow-300);
+    color: var(--navy-950);
+  }
+
+  .bp-mono-meta {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .bp-spiral {
     flex-shrink: 0;
   }
 
-  .masthead-wordmark {
-    font-family: var(--font-display);
-    font-weight: 900;
-    font-size: clamp(2.25rem, 6.8vw, 5.25rem);
-    line-height: 0.94;
-    letter-spacing: -0.02em;
-    text-transform: uppercase;
-    text-shadow: 4px 4px 0 var(--yellow);
+  /* Blueprint Navigation Drawer */
+  .bp-menu-drawer {
+    background: var(--navy-950);
+    border-bottom: 1px solid var(--line-on-dark);
   }
 
-  .masthead--compact .masthead-wordmark {
-    font-size: clamp(1.625rem, 4vw, 2.75rem);
-    text-shadow: 3px 3px 0 var(--yellow);
+  .bp-drawer-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
   }
 
-  .masthead-sub {
+  .bp-drawer-link {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 16px;
-    padding: 12px 0 14px;
-    border-top: var(--rule-thin);
-    margin-top: 14px;
+    justify-content: space-between;
+    padding: 16px 24px;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--text-on-dark);
+    border-right: 1px solid var(--line-on-dark);
+    border-bottom: 1px solid var(--line-on-dark);
+    transition: background-color 0.15s ease, color 0.15s ease;
   }
 
-  .masthead-sub .rule-line {
-    flex: 1;
-    height: 1px;
-    background: var(--ink);
+  .bp-drawer-link:nth-child(4n) {
+    border-right: none;
   }
 
-  .masthead-sub p {
+  .bp-drawer-link:nth-last-child(-n + 4) {
+    border-bottom: none;
+  }
+
+  .bp-drawer-link:hover {
+    background: var(--blue-500);
+    color: var(--text-on-dark);
+  }
+
+  .bp-drawer-link.is-active {
+    background: var(--yellow-300);
+    color: var(--navy-950);
+    font-weight: 700;
+  }
+
+  /* Row 2: Wordmark Row */
+  .bp-wordmark-row {
+    padding: clamp(16px, 2.2vw, 28px) clamp(18px, 3vw, 36px);
+    border-bottom: 1px solid var(--line-on-dark);
+  }
+
+  .bp-wordmark-link {
+    display: block;
+  }
+
+  .bp-wordmark-img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* Row 3: Headline Row */
+  .bp-headline-row {
+    display: grid;
+    grid-template-columns: 1fr var(--rail-w);
+    border-bottom: 1px solid var(--line-on-dark);
+  }
+
+  .bp-cell--headline {
+    padding: clamp(18px, 2.4vw, 28px) clamp(18px, 3vw, 36px);
+  }
+
+  .bp-hero-statement {
     font-family: var(--font-display);
-    font-style: italic;
-    font-size: 1.125rem;
-    color: var(--ink-mid);
+    font-size: clamp(1.85rem, 3.6vw, 3.25rem);
+    font-weight: 700;
+    line-height: 1.06;
+    letter-spacing: -0.015em;
+    text-transform: uppercase;
+    max-width: 22ch;
+    color: var(--text-on-dark);
   }
 
-  @media (max-width: 640px) {
-    .masthead-top {
-      flex-direction: column;
-      align-items: flex-start;
+  .bp-cell--rail {
+    border-left: 1px solid var(--line-on-dark);
+    padding: 18px 24px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+  }
+
+  .bp-coord {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-on-dark-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Row 4: Offset Mono Intro Row */
+  .bp-intro-row {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr var(--rail-w);
+    border-bottom: 1px solid var(--line-on-dark);
+  }
+
+  .bp-cell--spacer {
+    padding: 20px clamp(18px, 2.5vw, 32px);
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .bp-cell--mono-intro {
+    border-left: 1px solid var(--line-on-dark);
+    padding: 18px clamp(18px, 2.5vw, 32px);
+  }
+
+  .bp-mono-body {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    line-height: 1.65;
+    color: var(--text-on-dark);
+    max-width: 48ch;
+  }
+
+  .bp-cell--spacer-right {
+    border-left: 1px solid var(--line-on-dark);
+  }
+
+  /* Row 5: Enlarged Concentric Rings + Consultation CTA */
+  .bp-rings-row {
+    display: grid;
+    grid-template-columns: 1fr var(--rail-w);
+    min-height: clamp(160px, 13.5vw, 200px);
+  }
+
+  .bp-cell--arcs {
+    position: relative;
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  .bp-arcs-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .bp-cell--cta-col {
+    border-left: 1px solid var(--line-on-dark);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .bp-cta-top-band {
+    border-bottom: 1px solid var(--line-on-dark);
+    display: flex;
+  }
+
+  .bp-flush-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 15px 20px;
+    background: var(--yellow-300);
+    color: var(--navy-950);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+  }
+
+  .bp-flush-cta:hover {
+    background: var(--yellow-400);
+  }
+
+  /* Row 6: Bottom Marquee + Ruled Vertically-Centered View Work */
+  .bp-footer-row {
+    display: grid;
+    grid-template-columns: 1fr var(--rail-w);
+    border-top: 1px solid var(--line-on-dark);
+    align-items: stretch;
+  }
+
+  .bp-cell--marquee {
+    min-width: 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+
+  .bp-cell--view-work {
+    border-left: 1px solid var(--line-on-dark);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 24px;
+  }
+
+  .bp-view-work {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    width: 100%;
+    height: 100%;
+    padding: 12px 0;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-on-dark);
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+
+  .bp-view-work svg {
+    transition: transform 0.15s ease;
+  }
+
+  .bp-view-work:hover {
+    color: var(--yellow-300);
+  }
+
+  .bp-view-work:hover svg {
+    transform: translateX(4px);
+  }
+
+  /* Compact Interior Header */
+  .bp-hero-frame--compact {
+    padding-bottom: var(--frame-pad);
+  }
+
+  .bp-compact-canvas {
+    background: var(--blue-500);
+    border: 1px solid var(--line-on-dark);
+    width: 100%;
+  }
+
+  .bp-compact-inner {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: stretch;
+  }
+
+  .bp-compact-brand {
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    border-right: 1px solid var(--line-on-dark);
+  }
+
+  .bp-compact-wordmark {
+    height: 24px;
+    width: auto;
+    display: block;
+  }
+
+  .bp-compact-meta {
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-on-dark-muted);
+  }
+
+  .bp-compact-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 22px;
+    background: var(--yellow-300);
+    color: var(--navy-950);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-left: 1px solid var(--line-on-dark);
+    transition: background-color 0.15s ease;
+  }
+
+  .bp-compact-cta:hover {
+    background: var(--yellow-400);
+  }
+
+  .bp-compact-menu {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 20px;
+    background: transparent;
+    color: var(--text-on-dark);
+    border: none;
+    border-left: 1px solid var(--line-on-dark);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .bp-compact-menu:hover,
+  .bp-compact-menu[aria-expanded='true'] {
+    background: var(--yellow-300);
+    color: var(--navy-950);
+  }
+
+  @media (max-width: 920px) {
+    .bp-hero-top,
+    .bp-headline-row,
+    .bp-intro-row,
+    .bp-rings-row,
+    .bp-footer-row {
+      grid-template-columns: 1fr;
     }
 
-    .masthead-brand-link {
-      flex-direction: column;
-      gap: 10px;
+    .bp-cell--menu {
+      border-left: none;
+      border-top: 1px solid var(--line-on-dark);
+      justify-content: space-between;
     }
 
-    .masthead-sub .rule-line {
+    .bp-drawer-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .bp-drawer-link:nth-child(4n) {
+      border-right: 1px solid var(--line-on-dark);
+    }
+
+    .bp-drawer-link:nth-child(2n) {
+      border-right: none;
+    }
+
+    .bp-drawer-link:nth-last-child(-n + 4) {
+      border-bottom: 1px solid var(--line-on-dark);
+    }
+
+    .bp-drawer-link:nth-last-child(-n + 2) {
+      border-bottom: none;
+    }
+
+    .bp-cell--rail,
+    .bp-cell--spacer,
+    .bp-cell--spacer-right {
       display: none;
+    }
+
+    .bp-cell--mono-intro {
+      border-left: none;
+    }
+
+    .bp-rings-row {
+      min-height: auto;
+    }
+
+    .bp-cell--arcs {
+      height: 180px;
+      border-bottom: 1px solid var(--line-on-dark);
+    }
+
+    .bp-cell--cta-col {
+      border-left: none;
+    }
+
+    .bp-cta-top-band {
+      border-bottom: none;
+    }
+
+    .bp-cell--view-work {
+      border-left: none;
+      border-top: 1px solid var(--line-on-dark);
+      justify-content: flex-start;
+      padding: 0 18px;
+    }
+
+    .bp-view-work {
+      justify-content: space-between;
+    }
+
+    .bp-compact-inner {
+      grid-template-columns: 1fr auto auto;
+    }
+
+    .bp-compact-meta {
+      display: none;
+    }
+
+    .bp-compact-brand {
+      padding: 12px 14px;
+    }
+
+    .bp-compact-wordmark {
+      height: 18px;
+    }
+
+    .bp-compact-cta {
+      padding: 12px 12px;
+      font-size: 0.6875rem;
+    }
+
+    .bp-compact-menu {
+      padding: 12px 14px;
     }
   }
 </style>

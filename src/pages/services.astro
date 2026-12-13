@@ -214,7 +214,7 @@ const secondary = (services || []).filter((s: any) => s.category === 'secondary'
   }
 
   .credit-callout--blue {
-    background: #e8eeff;
+    background: var(--blue-50);
   }
 
   .credit-callout p {
@@ -239,11 +239,11 @@ const secondary = (services || []).filter((s: any) => s.category === 'secondary'
   }
 
   .service-card--yellow {
-    background: linear-gradient(155deg, var(--cream) 45%, var(--yellow-light) 100%);
+    background: var(--yellow-50);
   }
 
   .service-card--blue {
-    background: linear-gradient(155deg, var(--cream) 45%, #e6ecff 100%);
+    background: var(--blue-50);
   }
 
   .sc-top {
@@ -267,9 +267,9 @@ const secondary = (services || []).filter((s: any) => s.category === 'secondary'
     font-size: 0.9375rem;
     white-space: nowrap;
     padding: 4px 12px;
-    border: var(--rule);
-    border-radius: 999px;
-    background: var(--cream);
+    border: 1px solid var(--line-on-light-strong);
+    border-radius: 0;
+    background: var(--paper-50);
   }
 
   .sc-best {

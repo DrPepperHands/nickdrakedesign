@@ -379,10 +379,11 @@ const flagshipRebuild = webDesign.find((w: any) => w.isPrimaryOffer);
   .tier-cell {
     font-family: var(--font-display);
     font-weight: 700;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
+  }
+
+  .tier-cell .tag-pill {
+    margin-left: 8px;
+    vertical-align: middle;
   }
 
   .price-cell {
@@ -390,7 +391,7 @@ const flagshipRebuild = webDesign.find((w: any) => w.isPrimaryOffer);
     font-weight: 700;
     font-size: 1rem;
     white-space: nowrap;
-    background: linear-gradient(135deg, var(--cream) 45%, var(--yellow-light) 100%);
+    background: var(--yellow-50);
   }
 
   .row-highlight td {
@@ -408,11 +409,11 @@ const flagshipRebuild = webDesign.find((w: any) => w.isPrimaryOffer);
   }
 
   .scope-box--blue {
-    background: #eef2ff;
+    background: var(--blue-50);
   }
 
   .scope-box--yellow {
-    background: #fbfbe0;
+    background: var(--yellow-50);
   }
 
   .scope-head {
